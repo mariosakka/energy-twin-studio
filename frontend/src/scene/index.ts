@@ -1,1 +1,5 @@
-export {};
+export { BuildingScene, webglAvailable } from './BuildingScene'
+export type { BuildingSceneProps, Selection, CameraMode } from './BuildingScene'
+export { overlayLegend, overlayColor } from './colors'
+export type { OverlayKind } from './colors'
+export * from './geometry'
