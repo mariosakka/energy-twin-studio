@@ -5,8 +5,18 @@ import logging
 from dataclasses import replace
 
 from energytwin.contracts import (
-    AirPredictor, ComfortEvaluator, Controller, Decision, Forecast, IncompatibleModelError,
-    MissingArtifactError, Observation, Scenario, TemperaturePredictor, ZoneAction, ZoneObservation,
+    AirPredictor,
+    ComfortEvaluator,
+    Controller,
+    Decision,
+    Forecast,
+    IncompatibleModelError,
+    MissingArtifactError,
+    Observation,
+    Scenario,
+    TemperaturePredictor,
+    ZoneAction,
+    ZoneObservation,
     min_ventilation_m3_s,
 )
 from energytwin.contracts.constants import FIXED_DEADBAND_C, FIXED_GAIN_W_K, FIXED_SETPOINT_C
@@ -118,9 +128,10 @@ class PmvReactiveController(PredictiveController):
         super().__init__("pmv", predictor, air, comfort, fallback_predictor)
 
     def _forecast(self, obs: Observation, forecast: Forecast, scenario: Scenario) -> Forecast:
-        t = min(obs.tick, len(scenario.weather) - 1)
+        # ADR-012: weather comes from the forecast the simulator hands every controller (never
+        # scenario.weather[obs.tick], which is interval-t truth); occupancy is the current schedule.
         occ = {z: len(present_profiles(scenario, z, obs.tick)) for z in scenario.zone_ids}
-        return Forecast(scenario.weather[t], occ, "persistence_current")
+        return Forecast(forecast.weather, occ, f"{forecast.source}+current_occupancy")
 
 
 
