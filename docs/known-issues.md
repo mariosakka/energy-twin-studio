@@ -11,3 +11,4 @@
 | No latent HVAC: summer RH reaches 85–98 % | 31–36 of 72 occupied person-hours have invalid PMV in summer | medium | accepted (spec P0) | report invalid hours; latent model is P1 |
 | One-step control does not pre-heat in winter | ~40 % less load than fixed but comfort fraction 0.62 vs 0.655 | low | accepted | multi-step horizon (P1) |
 | Fault detection precision 0.5, 15–16 false alarms; one scenario/seed | weak detection evidence | medium | open | expected values from the faulty run's own physics prediction; tune contamination on validation |
+| Validation defects D1–D10 (pmv≡physics, summer fixture humidity, linear surrogate scaling, fault expected values, no pre-heat, CO2 rule, RH not varied in dataset, CLI forecast_mode) | limits scientific conclusions | medium | open | see [validation/README.md](validation/README.md) |

@@ -1,0 +1,34 @@
+{
+  "base_scenarios": [
+    "summer",
+    "winter"
+  ],
+  "data_hash": "49d7813093944eb763eb425f63660e3e74a4f1e242a602262d847b74791bb6b9",
+  "dt_s": 900,
+  "feature_schema_version": "1",
+  "generator": "energytwin.sim.dataset v1: physics rollouts under random held (4-12 tick) heating/cooling/idle actions and random airflow; per-family seeded schedule (vary_scenario), weather offset/scale, UA and C within +-20%, initial temperature",
+  "n_pv_rows": 2304,
+  "n_rows": 6912,
+  "note": "synthetic simulator data; surrogate accuracy only, no real-building claim",
+  "pv_feature_columns": [
+    "pv_irradiance_w_m2",
+    "outdoor_temperature_c",
+    "wind_m_s"
+  ],
+  "seeds": [
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110,
+    111,
+    112
+  ],
+  "split_hash": "287e9c62a3f09f16a5ed120cf5e283188845981893d53499564e96886a4af11d",
+  "synthetic": true
+}
