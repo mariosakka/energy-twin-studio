@@ -1,0 +1,28 @@
+:root { font-family: system-ui, sans-serif; color: #1b1f24; background: #f4f6f8; }
+body { margin: 0; }
+.app-header { display: flex; align-items: baseline; gap: 1rem; padding: 0.4rem 1rem; background: #17324d; color: #fff; }
+.app-header h1 { font-size: 1.1rem; margin: 0; }
+.banner { margin: 0; padding: 0.15rem 0.5rem; background: #ffd24d; color: #000; font-weight: 600; }
+.studio { display: grid; gap: 0.5rem; padding: 0.5rem; grid-template-columns: 17rem 1fr 20rem; grid-template-areas: "left center right" "bottom bottom bottom"; }
+.area-left { grid-area: left; } .area-center { grid-area: center; min-width: 0; } .area-right { grid-area: right; } .area-bottom { grid-area: bottom; min-width: 0; }
+.studio section, .studio aside > section { background: #fff; border: 1px solid #cfd6dd; border-radius: 4px; padding: 0.6rem; }
+label { display: block; margin: 0.4rem 0; font-size: 0.85rem; }
+label select, label input { display: block; width: 100%; box-sizing: border-box; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; }
+button { cursor: pointer; padding: 0.3rem 0.6rem; }
+button[aria-pressed='true'], button[aria-selected='true'] { background: #17324d; color: #fff; }
+button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px solid #1a73e8; outline-offset: 2px; }
+.scene { height: 28rem; background: #e8edf2; }
+.legend { display: flex; gap: 0.6rem; align-items: center; font-size: 0.8rem; margin: 0.4rem 0; flex-wrap: wrap; }
+.legend i { display: inline-block; width: 0.9rem; height: 0.9rem; margin-right: 0.2rem; vertical-align: middle; border: 1px solid #888; }
+table { border-collapse: collapse; width: 100%; font-size: 0.85rem; }
+th, td { border: 1px solid #cfd6dd; padding: 0.2rem 0.4rem; text-align: right; }
+th[scope='row'], thead th { text-align: left; }
+.table-wrap { overflow-x: auto; }
+dl { display: grid; grid-template-columns: 1fr auto; gap: 0.15rem 0.5rem; font-size: 0.85rem; }
+dt { color: #444; } dd { margin: 0; font-variant-numeric: tabular-nums; }
+.note { font-size: 0.75rem; color: #555; }
+[role='alert'] { color: #8a1010; background: #fdeaea; padding: 0.3rem; }
+.charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(22rem, 1fr)); gap: 0.5rem; }
+.chart { margin: 0; } .chart figcaption { font-size: 0.8rem; font-weight: 600; } .chart-canvas { height: 14rem; }
+@media (max-width: 1000px) { .studio { grid-template-columns: 1fr; grid-template-areas: "left" "center" "right" "bottom"; } }
