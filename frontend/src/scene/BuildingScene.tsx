@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
-import { Html, OrbitControls } from '@react-three/drei'
+import { OrbitControls } from '@react-three/drei'
+import { CanvasTexture } from 'three'
 import type { Group } from 'three'
 import type { Scenario, Snapshot, OccupantSnapshot } from '../generated/contracts'
 import { overlayColor, pmvColor, GREY, type OverlayKind } from './colors'
@@ -19,14 +20,36 @@ export interface BuildingSceneProps {
   resetViewToken?: number
 }
 
+// Canvas-texture sprite instead of drei <Html>: Html mounts a nested React root, which logs
+// "synchronously unmount a root while React was already rendering" in dev.
+function ZoneLabel({ text, position }: { text: string; position: [number, number, number] }) {
+  const tex = useMemo(() => {
+    const c = document.createElement('canvas')
+    c.width = 256; c.height = 64
+    const g = c.getContext('2d')
+    if (g) {
+      g.fillStyle = 'rgba(255,255,255,0.85)'; g.fillRect(0, 0, 256, 64)
+      g.fillStyle = '#111'; g.font = '32px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, 128, 34)
+    }
+    return new CanvasTexture(c)
+  }, [text])
+  useEffect(() => () => tex.dispose(), [tex])
+  return <sprite position={position} scale={[2, 0.5, 1]}><spriteMaterial map={tex} depthTest={false} /></sprite>
+}
+
+let webglProbe: boolean | undefined
+/** Probed once: each probe leaks a WebGL context, and browsers drop the oldest (the scene's) past ~16. */
 export function webglAvailable(): boolean {
+  if (webglProbe !== undefined) return webglProbe
   try {
     if (typeof document === 'undefined') return false
-    const c = document.createElement('canvas')
-    return !!(c.getContext('webgl2') || c.getContext('webgl'))
+    const gl = document.createElement('canvas').getContext('webgl2') ?? document.createElement('canvas').getContext('webgl')
+    webglProbe = !!gl
+    ;(gl?.getExtension('WEBGL_lose_context') as { loseContext(): void } | null)?.loseContext()
   } catch {
-    return false
+    webglProbe = false
   }
+  return webglProbe
 }
 
 const INTERP_MS = 400
@@ -100,9 +123,7 @@ export function BuildingScene({ scenario, snapshot, previous, overlay, selection
               <sphereGeometry args={[1, 16, 12]} />
               <meshStandardMaterial color={hv > 0 ? '#d7301f' : hv < 0 ? '#2b83ba' : GREY} emissive={hv > 0 ? '#d7301f' : hv < 0 ? '#2b83ba' : '#000000'} emissiveIntensity={hv === 0 ? 0 : 0.8} />
             </mesh>
-            <Html position={[f.cx, f.h + 0.2, f.cz]} center>
-              <div data-testid={`zone-label-${f.zoneId}`} style={{ pointerEvents: 'none', background: 'rgba(255,255,255,0.85)', padding: '1px 6px', borderRadius: 3, fontSize: 12, whiteSpace: 'nowrap' }}>{f.zoneId}</div>
-            </Html>
+            <ZoneLabel text={f.zoneId} position={[f.cx, f.h + 0.2, f.cz]} />
           </group>
         )
       })}

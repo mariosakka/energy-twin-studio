@@ -99,6 +99,16 @@ def test_model_dir_id(env):
         assert_err(mk(c, model_dir_id=bad), 404)
 
 
+def test_model_dir_id_resolves_metadata_id(env):
+    eng, c, root = env
+    d = root / "models" / "rf"
+    d.mkdir()
+    (d / "metadata.json").write_text('{"model_id": "rf-abc-s0"}', encoding="utf-8")
+    assert mk(c, model_dir_id="rf-abc-s0").status_code == 201
+    assert eng.model_dirs[-1] == root / "models"
+    assert_err(mk(c, model_dir_id="rf-zzz-s0"), 404)
+
+
 def test_registry_bound_evicts_oldest(env):
     _, c, _ = env
     ids = [mk(c).json()["run_id"] for _ in range(3)]

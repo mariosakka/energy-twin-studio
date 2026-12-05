@@ -23,7 +23,7 @@ Run the app: `energytwin serve` (API on 127.0.0.1:8000) and `npm --prefix fronte
 | TS typecheck / lint | `npm --prefix frontend run typecheck` / `run lint` | yes | frontend |
 | Frontend tests | `npm --prefix frontend test -- --run` | yes | frontend |
 | Frontend build | `npm --prefix frontend run build` | no | frontend |
-| Browser e2e (mock API) | `npm --prefix frontend run e2e` (needs `npx playwright install`) | no | no (manual) |
+| Browser e2e (mock + real API) | `npm --prefix frontend run e2e` (once: `cd frontend && npx playwright install chromium`; starts `energytwin serve` on :8000 against `runs/` and Vite; needs trained models in `runs/models`; see [ui-smoke.md](ui-smoke.md)) | no | no (manual) |
 | CLI experiments | see [docs/spec/06-testing.md](spec/06-testing.md) | no | no |
 
 ## Test strategy

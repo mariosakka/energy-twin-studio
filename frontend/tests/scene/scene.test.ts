@@ -1,7 +1,7 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
 import summer from '../../../fixtures/summer.json'
 import type { Scenario, OccupantSnapshot, ZoneSnapshot } from '../../src/generated/contracts'
-import { buildLayout, wallBoxes, doorwayWaypoints, interpolateOccupant, overlayLegend, overlayColor } from '../../src/scene'
+import { buildLayout, wallBoxes, doorwayWaypoints, interpolateOccupant, overlayLegend, overlayColor, webglAvailable } from '../../src/scene'
 
 const sc = summer as unknown as Scenario
 const layout = buildLayout(sc)
@@ -65,4 +65,12 @@ describe('colors and legends', () => {
   it('legends carry units', () => {
     expect(['temperature', 'co2', 'pmv', 'occupancy', 'hvac'].map((k) => overlayLegend(k as never).unit)).toEqual(['°C', 'ppm', 'PMV', 'persons', 'W'])
   })
+})
+
+it('webglAvailable probes once (each probe leaks a GL context)', () => {
+  const spy = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null)
+  expect(webglAvailable()).toBe(false)
+  webglAvailable(); webglAvailable()
+  expect(spy.mock.calls.length).toBeLessThanOrEqual(2) // webgl2 + webgl on the first call only
+  spy.mockRestore()
 })

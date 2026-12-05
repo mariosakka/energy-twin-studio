@@ -23,8 +23,8 @@ it('builds URLs and bodies', async () => {
   expect(JSON.parse(calls[3][1].body as string).fault.sensor_id).toBe('office.temperature_c')
 })
 
-it('lists models (array or wrapped) and handles 204 delete', async () => {
-  vi.stubGlobal('fetch', vi.fn().mockReturnValueOnce(ok({ models: [{ model_id: 'm1' }] })).mockReturnValueOnce(Promise.resolve(new Response(null, { status: 204 }))))
+it('lists models (bare array) and handles 204 delete', async () => {
+  vi.stubGlobal('fetch', vi.fn().mockReturnValueOnce(ok([{ model_id: 'm1' }])).mockReturnValueOnce(Promise.resolve(new Response(null, { status: 204 }))))
   const c = new HttpApiClient('/v1')
   expect((await c.listModels())[0].model_id).toBe('m1')
   await expect(c.deleteRun('r1')).resolves.toBeUndefined()
@@ -40,4 +40,23 @@ it('maps error object to ApiRequestError', async () => {
 it('maps network failure', async () => {
   vi.stubGlobal('fetch', vi.fn(() => Promise.reject(new Error('down'))))
   await expect(new HttpApiClient('/v1').listModels()).rejects.toMatchObject({ status: 0, code: 'network_error' })
+})
+
+// Replays responses captured from the real backend (see fixtures/real-api.json).
+it('parses real-API responses and error objects', async () => {
+  const real = (await import('../fixtures/real-api.json')).default as unknown as Record<string, [number, unknown]>
+  const respond = (k: string) => vi.fn(() => ok(real[k][1], real[k][0]))
+  const c = new HttpApiClient('/v1')
+  vi.stubGlobal('fetch', respond('create'))
+  expect((await c.createRun({ scenario: {} as Scenario, seed: 1, controller: 'fixed' })).tick).toBe(0)
+  vi.stubGlobal('fetch', respond('models'))
+  expect((await c.listModels())[0]).toMatchObject({ model_id: expect.stringMatching(/^linear-/), model_type: 'linear' })
+  vi.stubGlobal('fetch', respond('summary'))
+  expect(await c.summary('r')).toHaveProperty('comfort_violation_person_hours')
+  vi.stubGlobal('fetch', respond('err_stale'))
+  await expect(c.step('r', 0, 1)).rejects.toMatchObject({ status: 409, code: 'stale_tick', details: { current_tick: 2 } })
+  vi.stubGlobal('fetch', respond('err_missing_model'))
+  await expect(c.createRun({ scenario: {} as Scenario, seed: 1, controller: 'rf' })).rejects.toMatchObject({ status: 404, code: 'not_found' })
+  vi.stubGlobal('fetch', respond('err_malformed'))
+  await expect(c.step('r', 0, 1)).rejects.toMatchObject({ status: 422, code: 'malformed_body' })
 })

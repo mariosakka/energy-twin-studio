@@ -47,10 +47,7 @@ export class HttpApiClient implements ApiClient {
   }
   history(id: string) { return this.req<{ snapshots: Snapshot[] }>('GET', `/runs/${encodeURIComponent(id)}/history`) }
   summary(id: string) { return this.req<RunSummary>('GET', `/runs/${encodeURIComponent(id)}/summary`) }
-  async listModels(): Promise<ModelMetadata[]> {
-    const r = await this.req<ModelMetadata[] | { models: ModelMetadata[] }>('GET', '/models')
-    return Array.isArray(r) ? r : r.models
-  }
+  listModels() { return this.req<ModelMetadata[]>('GET', '/models') } // real API returns a bare array
   injectFault(id: string, expectedTick: number, fault: Fault) {
     return this.req<Snapshot>('POST', `/runs/${encodeURIComponent(id)}/faults`, { expected_tick: expectedTick, fault })
   }

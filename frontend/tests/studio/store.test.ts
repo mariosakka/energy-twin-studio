@@ -62,3 +62,15 @@ it('reset returns to tick 0 and history restarts', async () => {
   expect(store.getState().run!.snapshot.tick).toBe(0)
   expect(store.getState().run!.history).toHaveLength(1)
 })
+
+it('sends the chosen model id as model_dir_id and clears it on controller change', async () => {
+  const client = new MockApiClient()
+  const create = vi.spyOn(client, 'createRun')
+  const store = createStudioStore(client)
+  store.getState().setController('rf')
+  store.getState().setModel('rf-abc-s0')
+  await store.getState().createRun()
+  expect(create.mock.calls[0][0]).toMatchObject({ controller: 'rf', model_dir_id: 'rf-abc-s0' })
+  store.getState().setController('linear')
+  expect(store.getState().modelId).toBeNull()
+})

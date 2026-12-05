@@ -1,6 +1,7 @@
 """FastAPI app: localhost, single process, bounded in-memory run registry."""
 from __future__ import annotations
 
+import json
 import re
 import threading
 from collections import OrderedDict
@@ -93,10 +94,21 @@ def create_app(engine: Engine, runs_root: Path, max_runs: int = 16,
     def model_dir(model_id: str | None) -> Path | None:
         if model_id is None:
             return None
-        path = models_root / model_id
-        if not MODEL_ID.fullmatch(model_id) or not path.is_dir():
+        if not MODEL_ID.fullmatch(model_id):
             raise MissingArtifactError(f"unknown model {model_id}")
-        return path
+        path = models_root / model_id
+        if path.is_dir():
+            return path
+        # GET /v1/models lists metadata ids ("rf-<hash>-s0"); resolve one to the set directory
+        # that holds <controller>/metadata.json, as the engine expects.
+        for meta in sorted({*models_root.glob("*/metadata.json"), *models_root.glob("*/*/metadata.json")}):
+            try:
+                found = json.loads(meta.read_text(encoding="utf-8")).get("model_id") == model_id
+            except (OSError, ValueError):
+                continue
+            if found:
+                return meta.parent.parent
+        raise MissingArtifactError(f"unknown model {model_id}")
 
     def snap(s: Any) -> dict:
         return s.model_dump(mode="json")

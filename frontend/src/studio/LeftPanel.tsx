@@ -37,7 +37,7 @@ export function LeftPanel() {
         <select data-testid="model-select" value={modelId ?? ''} disabled={locked || !ml || models.status !== 'ready' || models.items.length === 0}
           onChange={(e) => st.getState().setModel(e.target.value || null)}>
           <option value="">(none)</option>
-          {models.items.map((m) => <option key={m.model_id} value={m.model_id}>{m.model_id} ({m.model_type})</option>)}
+          {models.items.filter((m) => m.model_type === controller).map((m) => <option key={m.model_id} value={m.model_id}>{m.model_id} ({m.model_type})</option>)}
         </select>
       </label>
       <p data-testid="models-status" role="status">

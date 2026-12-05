@@ -1,5 +1,4 @@
-// UNVERIFIED: written but not executed (no Playwright browsers installed when authored).
-// Run: VITE_USE_MOCK=1 npm run e2e   (the playwright webServer builds with the env var inherited).
+// Mock-API smoke: the playwright config builds this project with VITE_USE_MOCK=1.
 import { expect, test } from '@playwright/test'
 
 test('mock studio: create run, step, no console errors', async ({ page }) => {

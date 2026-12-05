@@ -91,7 +91,7 @@ export function createStudioStore(client: ApiClient) {
       overlay: 'temperature', selection: null, cameraMode: 'orbit', resetViewToken: 0, playing: false, speed: 1,
 
       setScenario: (id) => set({ scenarioId: id, uaEdits: {} }),
-      setController: (controller) => set({ controller }),
+      setController: (controller) => set({ controller, modelId: null }),
       setSeed: (seed) => set({ seed }),
       setModel: (modelId) => set({ modelId }),
       setUaEdit: (zoneId, v) => set((s) => {

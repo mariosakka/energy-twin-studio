@@ -1,0 +1,610 @@
+{
+ "_note": "Captured from the real backend (energytwin serve, git c54836f + A7 model-id fix, synthetic data). Models trimmed to one entry.",
+ "create": [
+  201,
+  {
+   "schema_version": "1.0",
+   "run_id": "run-a87765ce3a",
+   "tick": 0,
+   "timestamp_utc": "2025-08-08T00:00:00Z",
+   "zones": {
+    "office": {
+     "temperature_c": 24.0,
+     "rh_pct": 50.000000000000014,
+     "co2_ppm": 420.0,
+     "observed_temperature_c": 24.0,
+     "observed_rh_pct": 50.000000000000014,
+     "observed_co2_ppm": 420.0,
+     "occupant_ids": [],
+     "hvac_thermal_w": 0.0,
+     "airflow_m3_s": 0.0,
+     "comfort": []
+    },
+    "meeting": {
+     "temperature_c": 24.0,
+     "rh_pct": 50.000000000000014,
+     "co2_ppm": 420.0,
+     "observed_temperature_c": 24.0,
+     "observed_rh_pct": 50.000000000000014,
+     "observed_co2_ppm": 420.0,
+     "occupant_ids": [],
+     "hvac_thermal_w": 0.0,
+     "airflow_m3_s": 0.0,
+     "comfort": []
+    },
+    "lounge": {
+     "temperature_c": 24.0,
+     "rh_pct": 50.000000000000014,
+     "co2_ppm": 420.0,
+     "observed_temperature_c": 24.0,
+     "observed_rh_pct": 50.000000000000014,
+     "observed_co2_ppm": 420.0,
+     "occupant_ids": [],
+     "hvac_thermal_w": 0.0,
+     "airflow_m3_s": 0.0,
+     "comfort": []
+    }
+   },
+   "occupants": [
+    {
+     "id": "p1",
+     "zone_id": null,
+     "x_m": -1.0,
+     "z_m": -1.0,
+     "pmv": null,
+     "ppd": null,
+     "valid": false
+    },
+    {
+     "id": "p2",
+     "zone_id": null,
+     "x_m": -1.0,
+     "z_m": -1.0,
+     "pmv": null,
+     "ppd": null,
+     "valid": false
+    },
+    {
+     "id": "p3",
+     "zone_id": null,
+     "x_m": -1.0,
+     "z_m": -1.0,
+     "pmv": null,
+     "ppd": null,
+     "valid": false
+    },
+    {
+     "id": "p4",
+     "zone_id": null,
+     "x_m": -1.0,
+     "z_m": -1.0,
+     "pmv": null,
+     "ppd": null,
+     "valid": false
+    },
+    {
+     "id": "p5",
+     "zone_id": null,
+     "x_m": -1.0,
+     "z_m": -1.0,
+     "pmv": null,
+     "ppd": null,
+     "valid": false
+    },
+    {
+     "id": "p6",
+     "zone_id": null,
+     "x_m": -1.0,
+     "z_m": -1.0,
+     "pmv": null,
+     "ppd": null,
+     "valid": false
+    },
+    {
+     "id": "p7",
+     "zone_id": null,
+     "x_m": -1.0,
+     "z_m": -1.0,
+     "pmv": null,
+     "ppd": null,
+     "valid": false
+    },
+    {
+     "id": "p8",
+     "zone_id": null,
+     "x_m": -1.0,
+     "z_m": -1.0,
+     "pmv": null,
+     "ppd": null,
+     "valid": false
+    }
+   ],
+   "energy": {
+    "load_kwh": 0.0,
+    "hvac_kwh": 0.0,
+    "equipment_kwh": 0.0,
+    "pv_kwh": 0.0,
+    "import_kwh": 0.0,
+    "export_kwh": 0.0,
+    "cost": 0.0,
+    "peak_interval_kw": 0.0
+   },
+   "decision": {
+    "controller": "fixed",
+    "reason": "initial state",
+    "feasible": true,
+    "candidates": 0,
+    "predicted_temperature_c": {},
+    "fallback": null
+   },
+   "alerts": []
+  }
+ ],
+ "step": [
+  200,
+  {
+   "schema_version": "1.0",
+   "run_id": "run-a87765ce3a",
+   "tick": 2,
+   "timestamp_utc": "2025-08-08T00:30:00Z",
+   "zones": {
+    "office": {
+     "temperature_c": 23.97518130466453,
+     "rh_pct": 50.07460490206771,
+     "co2_ppm": 420.0,
+     "observed_temperature_c": 23.97518130466453,
+     "observed_rh_pct": 50.07460490206771,
+     "observed_co2_ppm": 420.0,
+     "occupant_ids": [],
+     "hvac_thermal_w": 0.0,
+     "airflow_m3_s": 0.0,
+     "comfort": []
+    },
+    "meeting": {
+     "temperature_c": 23.975443444636877,
+     "rh_pct": 50.07381625642499,
+     "co2_ppm": 420.0,
+     "observed_temperature_c": 23.975443444636877,
+     "observed_rh_pct": 50.07381625642499,
+     "observed_co2_ppm": 420.0,
+     "occupant_ids": [],
+     "hvac_thermal_w": 0.0,
+     "airflow_m3_s": 0.0,
+     "comfort": []
+    },
+    "lounge": {
+     "temperature_c": 23.975642450086404,
+     "rh_pct": 50.07321755972847,
+     "co2_ppm": 420.0,
+     "observed_temperature_c": 23.975642450086404,
+     "observed_rh_pct": 50.07321755972847,
+     "observed_co2_ppm": 420.0,
+     "occupant_ids": [],
+     "hvac_thermal_w": 0.0,
+     "airflow_m3_s": 0.0,
+     "comfort": []
+    }
+   },
+   "occupants": [
+    {
+     "id": "p1",
+     "zone_id": null,
+     "x_m": -1.0,
+     "z_m": -1.0,
+     "pmv": null,
+     "ppd": null,
+     "valid": false
+    },
+    {
+     "id": "p2",
+     "zone_id": null,
+     "x_m": -1.0,
+     "z_m": -1.0,
+     "pmv": null,
+     "ppd": null,
+     "valid": false
+    },
+    {
+     "id": "p3",
+     "zone_id": null,
+     "x_m": -1.0,
+     "z_m": -1.0,
+     "pmv": null,
+     "ppd": null,
+     "valid": false
+    },
+    {
+     "id": "p4",
+     "zone_id": null,
+     "x_m": -1.0,
+     "z_m": -1.0,
+     "pmv": null,
+     "ppd": null,
+     "valid": false
+    },
+    {
+     "id": "p5",
+     "zone_id": null,
+     "x_m": -1.0,
+     "z_m": -1.0,
+     "pmv": null,
+     "ppd": null,
+     "valid": false
+    },
+    {
+     "id": "p6",
+     "zone_id": null,
+     "x_m": -1.0,
+     "z_m": -1.0,
+     "pmv": null,
+     "ppd": null,
+     "valid": false
+    },
+    {
+     "id": "p7",
+     "zone_id": null,
+     "x_m": -1.0,
+     "z_m": -1.0,
+     "pmv": null,
+     "ppd": null,
+     "valid": false
+    },
+    {
+     "id": "p8",
+     "zone_id": null,
+     "x_m": -1.0,
+     "z_m": -1.0,
+     "pmv": null,
+     "ppd": null,
+     "valid": false
+    }
+   ],
+   "energy": {
+    "load_kwh": 0.0,
+    "hvac_kwh": 0.0,
+    "equipment_kwh": 0.0,
+    "pv_kwh": 0.0,
+    "import_kwh": 0.0,
+    "export_kwh": 0.0,
+    "cost": 0.0,
+    "peak_interval_kw": 0.0
+   },
+   "decision": {
+    "controller": "fixed",
+    "reason": "proportional thermostat, setpoint 24.0 C",
+    "feasible": true,
+    "candidates": 1,
+    "predicted_temperature_c": {},
+    "fallback": null
+   },
+   "alerts": []
+  }
+ ],
+ "fault": [
+  200,
+  {
+   "schema_version": "1.0",
+   "run_id": "run-a87765ce3a",
+   "tick": 2,
+   "timestamp_utc": "2025-08-08T00:30:00Z",
+   "zones": {
+    "office": {
+     "temperature_c": 23.97518130466453,
+     "rh_pct": 50.07460490206771,
+     "co2_ppm": 420.0,
+     "observed_temperature_c": 23.97518130466453,
+     "observed_rh_pct": 50.07460490206771,
+     "observed_co2_ppm": 420.0,
+     "occupant_ids": [],
+     "hvac_thermal_w": 0.0,
+     "airflow_m3_s": 0.0,
+     "comfort": []
+    },
+    "meeting": {
+     "temperature_c": 23.975443444636877,
+     "rh_pct": 50.07381625642499,
+     "co2_ppm": 420.0,
+     "observed_temperature_c": 23.975443444636877,
+     "observed_rh_pct": 50.07381625642499,
+     "observed_co2_ppm": 420.0,
+     "occupant_ids": [],
+     "hvac_thermal_w": 0.0,
+     "airflow_m3_s": 0.0,
+     "comfort": []
+    },
+    "lounge": {
+     "temperature_c": 23.975642450086404,
+     "rh_pct": 50.07321755972847,
+     "co2_ppm": 420.0,
+     "observed_temperature_c": 23.975642450086404,
+     "observed_rh_pct": 50.07321755972847,
+     "observed_co2_ppm": 420.0,
+     "occupant_ids": [],
+     "hvac_thermal_w": 0.0,
+     "airflow_m3_s": 0.0,
+     "comfort": []
+    }
+   },
+   "occupants": [
+    {
+     "id": "p1",
+     "zone_id": null,
+     "x_m": -1.0,
+     "z_m": -1.0,
+     "pmv": null,
+     "ppd": null,
+     "valid": false
+    },
+    {
+     "id": "p2",
+     "zone_id": null,
+     "x_m": -1.0,
+     "z_m": -1.0,
+     "pmv": null,
+     "ppd": null,
+     "valid": false
+    },
+    {
+     "id": "p3",
+     "zone_id": null,
+     "x_m": -1.0,
+     "z_m": -1.0,
+     "pmv": null,
+     "ppd": null,
+     "valid": false
+    },
+    {
+     "id": "p4",
+     "zone_id": null,
+     "x_m": -1.0,
+     "z_m": -1.0,
+     "pmv": null,
+     "ppd": null,
+     "valid": false
+    },
+    {
+     "id": "p5",
+     "zone_id": null,
+     "x_m": -1.0,
+     "z_m": -1.0,
+     "pmv": null,
+     "ppd": null,
+     "valid": false
+    },
+    {
+     "id": "p6",
+     "zone_id": null,
+     "x_m": -1.0,
+     "z_m": -1.0,
+     "pmv": null,
+     "ppd": null,
+     "valid": false
+    },
+    {
+     "id": "p7",
+     "zone_id": null,
+     "x_m": -1.0,
+     "z_m": -1.0,
+     "pmv": null,
+     "ppd": null,
+     "valid": false
+    },
+    {
+     "id": "p8",
+     "zone_id": null,
+     "x_m": -1.0,
+     "z_m": -1.0,
+     "pmv": null,
+     "ppd": null,
+     "valid": false
+    }
+   ],
+   "energy": {
+    "load_kwh": 0.0,
+    "hvac_kwh": 0.0,
+    "equipment_kwh": 0.0,
+    "pv_kwh": 0.0,
+    "import_kwh": 0.0,
+    "export_kwh": 0.0,
+    "cost": 0.0,
+    "peak_interval_kw": 0.0
+   },
+   "decision": {
+    "controller": "fixed",
+    "reason": "proportional thermostat, setpoint 24.0 C",
+    "feasible": true,
+    "candidates": 1,
+    "predicted_temperature_c": {},
+    "fallback": null
+   },
+   "alerts": []
+  }
+ ],
+ "history_status": 200,
+ "summary": [
+  200,
+  {
+   "total_load_kwh": 0.0,
+   "hvac_kwh": 0.0,
+   "pv_kwh": 0.0,
+   "import_kwh": 0.0,
+   "export_kwh": 0.0,
+   "cost": 0.0,
+   "peak_kw": 0.0,
+   "comfort_violation_person_hours": 0.0,
+   "occupied_person_hours": 0.0,
+   "comfort_fraction": null,
+   "co2_violation_person_hours": 0.0,
+   "invalid_comfort_person_hours": 0.0,
+   "worst_profile_violation_hours": 0.0
+  }
+ ],
+ "models": [
+  200,
+  [
+   {
+    "model_id": "linear-f281864f-s0",
+    "model_type": "linear",
+    "target": "next_temperature_c",
+    "feature_schema_version": "1",
+    "feature_names": [
+     "temperature_c",
+     "previous_temperature_c",
+     "rh_pct",
+     "co2_ppm",
+     "outdoor_temperature_c",
+     "outdoor_rh_pct",
+     "facade_irradiance_w_m2",
+     "occupancy",
+     "ua_ext_w_k",
+     "capacitance_j_k",
+     "volume_m3",
+     "solar_aperture_m2",
+     "equipment_w",
+     "hvac_thermal_w",
+     "airflow_m3_s",
+     "neighbor_heat_flow_w",
+     "neighbor_ua_w_k"
+    ],
+    "dt_s": 900,
+    "training_seed": 0,
+    "git_sha": "d9cd075eea3b2d4b3328b9b0976a66d32298c7ea",
+    "data_hash": "f281864fd5cddd10f61e5b075b946d0c700eb007109cd6c57ce4ef53d45681bf",
+    "split_hash": "bf0afb5f5beee9583b2000274ab51221b8d86c8ea23632ab6a11f173c41ffb1b",
+    "library_versions": {
+     "scikit-learn": "1.9.1",
+     "numpy": "2.5.5",
+     "pandas": "3.1.2",
+     "scipy": "1.18.1",
+     "joblib": "1.6.0"
+    },
+    "input_ranges": {
+     "temperature_c": [
+      -5.371959338082997,
+      43.184586163542455
+     ],
+     "previous_temperature_c": [
+      -5.216431769032832,
+      43.184586163542455
+     ],
+     "rh_pct": [
+      19.426524811045823,
+      100.0
+     ],
+     "co2_ppm": [
+      419.99999999999994,
+      5028.599101624201
+     ],
+     "outdoor_temperature_c": [
+      -1.8421632405518409,
+      35.50179844926564
+     ],
+     "outdoor_rh_pct": [
+      60.0,
+      80.0
+     ],
+     "facade_irradiance_w_m2": [
+      0.0,
+      381.4926073042168
+     ],
+     "occupancy": [
+      0.0,
+      7.0
+     ],
+     "ua_ext_w_k": [
+      56.49033369220461,
+      100.50214624961383
+     ],
+     "capacitance_j_k": [
+      2586765.6003398574,
+      4656501.184100939
+     ],
+     "volume_m3": [
+      60.0,
+      90.0
+     ],
+     "solar_aperture_m2": [
+      2.2,
+      2.2
+     ],
+     "equipment_w": [
+      0.0,
+      200.0
+     ],
+     "hvac_thermal_w": [
+      -3000.0,
+      3000.0
+     ],
+     "airflow_m3_s": [
+      0.0,
+      0.2
+     ],
+     "neighbor_heat_flow_w": [
+      -736.5506621045965,
+      651.4772058235034
+     ],
+     "neighbor_ua_w_k": [
+      45.0,
+      55.0
+     ]
+    },
+    "created_utc": "2026-12-05T19:23:34.521117+00:00",
+    "metrics": {
+     "validation": {
+      "mae": 0.15891365034524219,
+      "rmse": 0.209121061909128
+     },
+     "hyperparameters": {},
+     "n_train": 3456
+    }
+   }
+  ]
+ ],
+ "err_stale": [
+  409,
+  {
+   "code": "stale_tick",
+   "message": "stale expected_tick",
+   "details": {
+    "expected_tick": 0,
+    "current_tick": 2
+   }
+  }
+ ],
+ "err_missing_model": [
+  404,
+  {
+   "code": "not_found",
+   "message": "controller rf needs a models directory",
+   "details": {}
+  }
+ ],
+ "err_malformed": [
+  422,
+  {
+   "code": "malformed_body",
+   "message": "malformed request body",
+   "details": {
+    "errors": [
+     {
+      "loc": [
+       "body",
+       "expected_tick"
+      ],
+      "msg": "Field required",
+      "type": "missing"
+     }
+    ]
+   }
+  }
+ ],
+ "err_unknown_run": [
+  404,
+  {
+   "code": "not_found",
+   "message": "unknown run nope",
+   "details": {}
+  }
+ ],
+ "delete": 204
+}
