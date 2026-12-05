@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# Fast local gate. CI (.github/workflows/ci.yml) is authoritative.
+# Install once: git config core.hooksPath .githooks
+set -euo pipefail
+cd "$(git rev-parse --show-toplevel)"
+PY=backend/.venv/Scripts/python; [ -x "$PY" ] || PY=backend/.venv/bin/python
+[ -x "$PY" ] || { echo "pre-push: backend venv missing; see docs/development.md" >&2; exit 1; }
+command -v gitleaks >/dev/null || { echo "pre-push: gitleaks not installed (winget install Gitleaks.Gitleaks / brew install gitleaks); see docs/development.md" >&2; exit 1; }
+
+zero=0000000000000000000000000000000000000000
+while read -r _local_ref local_sha _remote_ref remote_sha; do
+  [ "$local_sha" = "$zero" ] && continue
+  if [ "$remote_sha" = "$zero" ]; then range="$local_sha --not --remotes"; base=$(git merge-base "$local_sha" origin/main 2>/dev/null || git rev-list --max-parents=0 "$local_sha" | tail -1)
+  else range="$remote_sha..$local_sha"; base=$remote_sha; fi
+  gitleaks git --redact --log-opts="$range" .
+  python tools/check_tests_updated.py "$base" "$local_sha"
+done
+
+python tools/check_spec.py >/dev/null
+python tools/check_agent_instructions.py .
+python -m unittest discover -s tools/tests -t . 2>/dev/null
+"$PY" -m ruff check backend
+"$PY" -m pytest backend/tests/unit backend/tests/contract -q -p no:warnings
+npm --prefix frontend run --silent typecheck
+npm --prefix frontend run --silent lint
+npm --prefix frontend test -- --run --silent
+echo "pre-push: ok"

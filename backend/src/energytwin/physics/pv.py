@@ -2,7 +2,12 @@
 from __future__ import annotations
 
 from energytwin.contracts.constants import (
-    PV_FILL_FACTOR, PV_ISC_STC_A, PV_MU_ISC_A_K, PV_MU_U0_V_K, PV_NOCT_C, PV_U0_STC_V,
+    PV_FILL_FACTOR,
+    PV_ISC_STC_A,
+    PV_MU_ISC_A_K,
+    PV_MU_U0_V_K,
+    PV_NOCT_C,
+    PV_U0_STC_V,
 )
 
 

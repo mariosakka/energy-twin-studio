@@ -2,12 +2,29 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from energytwin.contracts import FEATURE_COLUMNS, TARGET, IncompatibleModelError, TemperaturePredictor
+from energytwin.contracts import (
+    FEATURE_COLUMNS,
+    TARGET,
+    IncompatibleModelError,
+    TemperaturePredictor,
+)
 from energytwin.contracts.errors import InvalidInputError
 from energytwin.ml import (
-    SplitManifest, action_sweep, evaluate, evaluate_pv, feature_importance, fit, fit_pv,
-    load_dataset, load_model, make_split, metrics, save_model, split_frame,
-    synthetic_stub_dataset, write_dataset,
+    SplitManifest,
+    action_sweep,
+    evaluate,
+    evaluate_pv,
+    feature_importance,
+    fit,
+    fit_pv,
+    load_dataset,
+    load_model,
+    make_split,
+    metrics,
+    save_model,
+    split_frame,
+    synthetic_stub_dataset,
+    write_dataset,
 )
 from energytwin.ml.splits import group_keys
 

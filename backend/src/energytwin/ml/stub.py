@@ -13,6 +13,9 @@ DT_S = 900
 _C, _UA, _UAN, _AP = 5e6, 100.0, 20.0, 4.0
 
 
+T0 = pd.Timestamp("2024-01-01", tz="UTC")
+
+
 def synthetic_stub_dataset(n_scenarios: int = 6, seed: int = 0, ticks: int = 96) -> Dataset:
     """Two coupled zones per scenario: dT = dt/C * (UA(To-T) + hvac + AP*G + equip + neighbor)."""
     rng = np.random.default_rng(seed)
@@ -40,7 +43,8 @@ def synthetic_stub_dataset(n_scenarios: int = 6, seed: int = 0, ticks: int = 96)
                         t[z], prev[z], 45.0, 600.0, to[i], 60.0, g[i], occ, _UA, _C, 50.0, _AP,
                         eq, hv[z], 0.01, nb, _UAN], strict=True))
                     rows.append({"scenario_id": sid, "seed": sseed, "tick": i,
-                                 "timestamp_utc": (pd.Timestamp("2024-01-01", tz="UTC") + pd.Timedelta(seconds=i * DT_S)).isoformat(), "zone_id": f"z{z}",
+                                 "timestamp_utc": (T0 + pd.Timedelta(seconds=i * DT_S)).isoformat(),
+                                 "zone_id": f"z{z}",
                                  "season": season, **f, TARGET: nxt[z]})
             pv.append({"scenario_id": sid, "seed": sseed, "tick": i, "season": season,
                        "pv_irradiance_w_m2": g[i], "outdoor_temperature_c": to[i], "wind_m_s": 2.0,
@@ -48,6 +52,7 @@ def synthetic_stub_dataset(n_scenarios: int = 6, seed: int = 0, ticks: int = 96)
                        if g[i] > 0 else 0.0})
             prev, t = t, nxt
     rows, pv = pd.DataFrame(rows), pd.DataFrame(pv)
-    manifest = {"data_hash": data_hash(rows, pv), "dt_s": DT_S, "generator": "synthetic_stub: linear thermal law + noise",
+    manifest = {"data_hash": data_hash(rows, pv), "dt_s": DT_S,
+                "generator": "synthetic_stub: linear thermal law + noise",
                 "synthetic": True, "synthetic_stub": True}
     return Dataset(rows, pv, manifest)

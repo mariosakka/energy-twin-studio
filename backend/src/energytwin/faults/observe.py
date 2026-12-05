@@ -1,10 +1,16 @@
 """Sensor-fault observation adapter (ADR-014). Faults touch only the named sensor channel."""
 from __future__ import annotations
 
-from typing import Sequence
+from collections.abc import Sequence
 
 from energytwin.contracts import (
-    PV_SENSOR_ID, SENSOR_CHANNELS, BuildingState, Fault, Observation, Scenario, ZoneObservation,
+    PV_SENSOR_ID,
+    SENSOR_CHANNELS,
+    BuildingState,
+    Fault,
+    Observation,
+    Scenario,
+    ZoneObservation,
 )
 
 

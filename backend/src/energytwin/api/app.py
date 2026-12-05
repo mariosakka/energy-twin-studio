@@ -3,7 +3,6 @@ from __future__ import annotations
 
 import re
 import threading
-import uuid
 from collections import OrderedDict
 from pathlib import Path
 from typing import Any
@@ -14,7 +13,14 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field
 
 from energytwin.contracts import (
-    ApiError, EnergyTwinError, Engine, Fault, InvalidInputError, MissingArtifactError, Scenario, Simulator,
+    ApiError,
+    EnergyTwinError,
+    Engine,
+    Fault,
+    InvalidInputError,
+    MissingArtifactError,
+    Scenario,
+    Simulator,
     StaleTickError,
 )
 

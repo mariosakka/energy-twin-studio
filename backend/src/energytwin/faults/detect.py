@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 from sklearn.ensemble import IsolationForest
 
-from energytwin.contracts import PV_SENSOR_ID, Alert, Observation, SENSOR_CHANNELS
+from energytwin.contracts import PV_SENSOR_ID, SENSOR_CHANNELS, Alert, Observation
 
 MISSING = "missing_data"
 

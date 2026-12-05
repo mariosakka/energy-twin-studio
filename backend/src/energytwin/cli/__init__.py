@@ -8,8 +8,9 @@ from __future__ import annotations
 
 import sys
 import traceback
+from collections.abc import Callable
 from pathlib import Path
-from typing import Callable, Optional
+from typing import Optional
 
 import typer
 
@@ -66,7 +67,7 @@ def validate(scenario: Path = typer.Option(..., "--scenario"), json_: bool = Jso
 def simulate(scenario: Path = typer.Option(..., "--scenario"),
              controller: str = typer.Option("fixed", "--controller"),
              seed: int = typer.Option(42, "--seed"), out: Path = typer.Option(..., "--out"),
-             models: Optional[Path] = typer.Option(None, "--models"),
+             models: Path | None = typer.Option(None, "--models"),
              json_: bool = JsonFlag) -> None:
     """Run one scenario and write run artifacts."""
     _emit("simulate", lambda: engine_mod.get_engine().simulate(
@@ -102,7 +103,7 @@ def evaluate(models: Path = typer.Option(..., "--models"),
 def compare(scenario: Path = typer.Option(..., "--scenario"),
             controllers: str = typer.Option(..., "--controllers"),
             seeds: str = typer.Option(..., "--seeds"), out: Path = typer.Option(..., "--out"),
-            models: Optional[Path] = typer.Option(None, "--models"),
+            models: Path | None = typer.Option(None, "--models"),
             json_: bool = JsonFlag) -> None:
     """Compare controllers over seeds."""
     _emit("compare", lambda: engine_mod.get_engine().compare(
@@ -142,4 +143,4 @@ def serve(host: str = typer.Option("127.0.0.1", "--host"),
     except Exception as exc:  # noqa: BLE001
         err, code, _ = to_error(exc)
         typer.echo(CliResult(ok=False, command="serve", errors=[err]).model_dump_json())
-        raise typer.Exit(code)
+        raise typer.Exit(code) from exc

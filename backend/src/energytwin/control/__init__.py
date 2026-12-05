@@ -1,6 +1,9 @@
 """Controllers (A4)."""
 from .controllers import (
-    FixedThermostat, PmvReactiveController, PredictiveController, make_controller,
+    FixedThermostat,
+    PmvReactiveController,
+    PredictiveController,
+    make_controller,
 )
 from .optimizer import optimize
 

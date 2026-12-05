@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from collections import defaultdict
-from typing import Iterable, Mapping
+from collections.abc import Iterable, Mapping
 
 from energytwin.contracts.constants import CO2_LIMIT_PPM, DT_S, PMV_BAND
 

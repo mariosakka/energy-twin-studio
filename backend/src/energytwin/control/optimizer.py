@@ -14,12 +14,28 @@ import numpy as np
 import pandas as pd
 
 from energytwin.contracts import (
-    AirPredictor, ComfortEvaluator, ComfortInputs, Decision, Forecast, Observation, Scenario,
-    TemperaturePredictor, ZoneAction, min_ventilation_m3_s, zone_feature_row,
+    AirPredictor,
+    ComfortEvaluator,
+    ComfortInputs,
+    Decision,
+    Forecast,
+    IncompatibleModelError,
+    Observation,
+    Scenario,
+    TemperaturePredictor,
+    ZoneAction,
+    min_ventilation_m3_s,
+    zone_feature_row,
 )
-from energytwin.contracts import IncompatibleModelError
 from energytwin.contracts.constants import (
-    AIR_VELOCITY_M_S, CO2_LIMIT_PPM, COP_COOL, COP_HEAT, DT_S, FAN_W_PER_M3_S, HVAC_LEVELS,
+    AIR_VELOCITY_M_S,
+    CO2_LIMIT_PPM,
+    COP_COOL,
+    COP_HEAT,
+    DT_S,
+    FAN_W_PER_M3_S,
+    FIXED_SETPOINT_C,
+    HVAC_LEVELS,
     PMV_BAND,
 )
 
@@ -84,7 +100,7 @@ def optimize(controller_id: str, obs: Observation, forecast: Forecast, scenario:
         t_next = np.asarray(predictor.predict(rows), dtype=float)
         profiles = present_profiles(scenario, zid, obs.tick) if occ > 0 else []
         scored = []
-        for c, t in zip(cands, t_next):
+        for c, t in zip(cands, t_next, strict=False):
             rh, co2 = air.next_air(z, float(t), o.rh_pct, o.co2_ppm, occ, c.airflow,
                                    forecast.weather, DT_S)
             viol, pmvs = 0.0, []
@@ -94,7 +110,11 @@ def optimize(controller_id: str, obs: Observation, forecast: Forecast, scenario:
                                                        rh, AIR_VELOCITY_M_S), p.clo, p.met)
                     pmvs.append(r.pmv if r.valid else None)
                     if not r.valid or r.pmv is None:
-                        viol += 1.0
+                        # invalid PMV is never comfortable and is ranked worse than any valid PMV
+                        # (max valid violation is 3 at |PMV|=2) plus a distance-to-setpoint
+                        # gradient (A7 integration fix: a flat 1.0 made "invalid" look better than
+                        # a valid cold PMV and left the zone unheated)
+                        viol += 5.0 + abs(float(t) - FIXED_SETPOINT_C[scenario.season]) / 10.0
                     else:
                         viol += max(0.0, PMV_BAND[0] - r.pmv, r.pmv - PMV_BAND[1]) / PMV_BAND[1]
                 viol += max(0.0, co2 - CO2_LIMIT_PPM) / CO2_LIMIT_PPM

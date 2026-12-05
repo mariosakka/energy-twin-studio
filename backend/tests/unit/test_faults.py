@@ -6,11 +6,20 @@ import pandas as pd
 import pytest
 
 from energytwin.contracts import (
-    BuildingState, Fault, Observation, ZoneObservation, ZoneState, load_scenario,
+    BuildingState,
+    Fault,
+    Observation,
+    ZoneObservation,
+    ZoneState,
+    load_scenario,
 )
 from energytwin.faults import (
-    IsolationForestDetector, ResidualThresholdDetector, detection_metrics, observe,
-    pv_derate_fraction, residuals,
+    IsolationForestDetector,
+    ResidualThresholdDetector,
+    detection_metrics,
+    observe,
+    pv_derate_fraction,
+    residuals,
 )
 
 SCN = load_scenario(pathlib.Path(__file__).resolve().parents[3] / "fixtures" / "summer.json")
@@ -84,7 +93,7 @@ def test_threshold_detector():
     d = ResidualThresholdDetector()
     d.fit(h)
     rate = np.mean([bool(d.detect(*make(22.0 + a, 500.0 + b)))
-                    for a, b in zip(h.iloc[:, 0], h.iloc[:, 1])])
+                    for a, b in zip(h.iloc[:, 0], h.iloc[:, 1], strict=False)])
     assert rate <= 0.03
     al = d.detect(*make(25.0, 500.0))  # +3 K offset
     assert [a.sensor_id for a in al] == ["office.temperature_c"] and al[0].reason == "residual_threshold"

@@ -5,7 +5,6 @@ Course reference: Labs/Lab 8 (LR/RF/MLP with train-only scaling, chronological/g
 """
 from __future__ import annotations
 
-import json
 import subprocess
 from datetime import UTC, datetime
 from pathlib import Path

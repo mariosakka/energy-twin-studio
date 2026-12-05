@@ -167,9 +167,8 @@ def validate_fault(fault: Fault, scenario: Scenario) -> None:
         raise ValueError(f"unknown sensor_id {fault.sensor_id}")
     if fault.start_tick + fault.duration_ticks > scenario.steps:
         raise ValueError("fault extends beyond scenario steps")
-    if fault.kind == "pv_derate":
-        if fault.sensor_id != PV_SENSOR_ID or not 0 <= fault.value <= 1:
-            raise ValueError("pv_derate applies to pv.power_w with value in [0, 1]")
+    if fault.kind == "pv_derate" and (fault.sensor_id != PV_SENSOR_ID or not 0 <= fault.value <= 1):
+        raise ValueError("pv_derate applies to pv.power_w with value in [0, 1]")
 
 
 def load_scenario(path: str | Path) -> Scenario:

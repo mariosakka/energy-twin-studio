@@ -1,0 +1,2 @@
+# False positive: column name 'co2_violation_person_hours' in a table definition (owner: repo maintainer; review 2027-06-01)
+c6efdf78eff49f68c7716e4fd2acbfc61728d2d6:frontend/src/studio/Compare.tsx:generic-api-key:13

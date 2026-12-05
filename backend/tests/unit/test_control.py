@@ -1,13 +1,19 @@
+import pathlib
+
 import numpy as np
 import pytest
 
 from energytwin.contracts import (
-    ComfortResult, Forecast, IncompatibleModelError, MissingArtifactError, Observation,
-    ZoneObservation, load_scenario, min_ventilation_m3_s,
+    ComfortResult,
+    Forecast,
+    IncompatibleModelError,
+    MissingArtifactError,
+    Observation,
+    ZoneObservation,
+    load_scenario,
+    min_ventilation_m3_s,
 )
-from energytwin.control import FixedThermostat, make_controller, optimize
-
-import pathlib
+from energytwin.control import FixedThermostat, make_controller
 
 FIX = pathlib.Path(__file__).resolve().parents[3] / "fixtures"
 WINTER = load_scenario(FIX / "winter.json")
@@ -78,7 +84,7 @@ def test_infeasible_is_explicit():
 def test_season_mode_and_ventilation_min():
     for scn, sign in ((WINTER, 1), (SUMMER, -1)):
         d = ctl().decide(obs(scn, {"office": 23.0}), fc(scn), scn)
-        for z, a in d.actions.items():
+        for _z, a in d.actions.items():
             assert a.hvac_thermal_w * sign >= 0
         req = min_ventilation_m3_s(scn.zone("office").floor_area_m2, 2)
         assert d.actions["office"].airflow_m3_s >= req - 1e-12
@@ -105,6 +111,7 @@ def test_fixed_proportional_and_clamp():
 
 def test_controller_signature_has_no_truth():
     import inspect
+
     from energytwin.control import PredictiveController
     params = list(inspect.signature(PredictiveController.decide).parameters)
     assert params == ["self", "observation", "forecast", "scenario"]
@@ -147,4 +154,4 @@ def test_incompatible_without_fallback_raises_with_fallback_logs(bad, caplog):
 def test_pmv_uses_current_conditions_only():
     d = ctl("pmv").decide(obs(WINTER, {"office": 21.5}), fc(WINTER), WINTER)
     assert d.controller == "pmv" and "one-step adaptive" in d.reason
-    assert d.diagnostics["forecast_source"] == "persistence_current"
+    assert d.diagnostics["forecast_source"] == "known_schedule+current_occupancy"

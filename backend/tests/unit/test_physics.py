@@ -1,18 +1,25 @@
 """T1 physics unit tests: analytic heat balance, stability, air, PV, ledger, predictors."""
-import copy
 import json
 import math
 from pathlib import Path
 
-import numpy as np
 import pandas as pd
 import pytest
 
-from energytwin.contracts import FEATURE_COLUMNS, IncompatibleModelError, Scenario, ZoneAction
-from energytwin.contracts import zone_feature_row
+from energytwin.contracts import (
+    FEATURE_COLUMNS,
+    IncompatibleModelError,
+    Scenario,
+    ZoneAction,
+    zone_feature_row,
+)
 from energytwin.contracts.constants import COP_COOL, COP_HEAT, FAN_W_PER_M3_S
 from energytwin.physics import (
-    PhysicsAirPredictor, PhysicsTemperaturePredictor, advance, initial_state, pv_ac_power_w,
+    PhysicsAirPredictor,
+    PhysicsTemperaturePredictor,
+    advance,
+    initial_state,
+    pv_ac_power_w,
 )
 from energytwin.physics.air import humidity_ratio, rh_from_w, w_sat
 
@@ -60,7 +67,7 @@ def test_interzone_pair_net_zero_and_balance():
     r = advance(sc, initial_state(sc), {}, wx(sc), {}, 900.0)
     caps = [z.capacitance_j_k for z in sc.zones]
     dq = sum(c * (r.state.zones[z.id].temperature_c - z.initial_temperature_c)
-             for c, z in zip(caps, sc.zones))
+             for c, z in zip(caps, sc.zones, strict=False))
     assert abs(dq) < 1e-8 * 900  # thermal energy conserved
     assert r.max_balance_error_w < 1e-8
     assert r.state.zones["office"].temperature_c < 30 and r.state.zones["meeting"].temperature_c > 10

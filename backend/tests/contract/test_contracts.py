@@ -6,7 +6,13 @@ import pytest
 from pydantic import ValidationError
 
 from energytwin.contracts import (
-    FEATURE_COLUMNS, Fault, Scenario, Snapshot, load_scenario, validate_fault, zone_feature_row,
+    FEATURE_COLUMNS,
+    Fault,
+    Scenario,
+    Snapshot,
+    load_scenario,
+    validate_fault,
+    zone_feature_row,
 )
 
 ROOT = Path(__file__).resolve().parents[3]

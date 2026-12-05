@@ -6,7 +6,10 @@ import pandas as pd
 
 from energytwin.contracts import FEATURE_COLUMNS, IncompatibleModelError, WeatherRow, Zone
 from energytwin.contracts.constants import (
-    AIR_CP_J_KG_K, AIR_DENSITY_KG_M3, DT_S, PERSON_SENSIBLE_W,
+    AIR_CP_J_KG_K,
+    AIR_DENSITY_KG_M3,
+    DT_S,
+    PERSON_SENSIBLE_W,
 )
 
 from .air import air_step, humidity_ratio, rh_from_w

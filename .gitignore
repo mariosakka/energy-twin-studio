@@ -17,3 +17,10 @@ desktop.ini
 Labs/
 lectures/
 EnergyTwin_Studio_Spec_v1.zip
+# agent / tool working state
+.superpowers/
+docs/superpowers/
+.codex/
+.gemini/
+.cursor/
+.windsurf/

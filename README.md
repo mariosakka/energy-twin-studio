@@ -22,15 +22,7 @@ runs/        generated artifacts (git-ignored)
 ```
 Dependency rule: contracts <- physics/occupants/ml/control/faults <- sim <- cli/api <- frontend.
 
-## Setup
-```
-python -m venv backend/.venv && backend/.venv/Scripts/python -m pip install -e "backend[dev]"
-npm --prefix frontend ci
-```
-## Checks
-```
-python tools/check_spec.py
-backend/.venv/Scripts/python -m pytest backend/tests -q
-npm --prefix frontend run typecheck && npm --prefix frontend test -- --run && npm --prefix frontend run build
-```
+## Getting started
+Setup, commands, test strategy and conventions: [docs/development.md](docs/development.md). Agents: [AGENTS.md](AGENTS.md). Status: [docs/roadmap.md](docs/roadmap.md). Known issues: [docs/known-issues.md](docs/known-issues.md).
+
 Course PDFs (`Labs/`, `lectures/`) are kept locally and not committed.

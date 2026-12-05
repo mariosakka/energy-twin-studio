@@ -4,7 +4,10 @@ from __future__ import annotations
 import math
 
 from energytwin.contracts.constants import (
-    AIR_DENSITY_KG_M3, ATM_PRESSURE_PA, CO2_GENERATION_M3_S_PER_PERSON, CO2_OUTDOOR_PPM,
+    AIR_DENSITY_KG_M3,
+    ATM_PRESSURE_PA,
+    CO2_GENERATION_M3_S_PER_PERSON,
+    CO2_OUTDOOR_PPM,
     PERSON_MOISTURE_KG_S,
 )
 

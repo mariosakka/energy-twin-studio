@@ -3,8 +3,16 @@ from pathlib import Path
 import pytest
 
 from energytwin.contracts import ComfortInputs, load_scenario
-from energytwin.occupants import (PmvComfortEvaluator, at_tick, comfort_metrics, occupancy_counts,
-                                  ppd_from_pmv, radiant_temperature_c, vary_scenario, waypoints)
+from energytwin.occupants import (
+    PmvComfortEvaluator,
+    at_tick,
+    comfort_metrics,
+    occupancy_counts,
+    ppd_from_pmv,
+    radiant_temperature_c,
+    vary_scenario,
+    waypoints,
+)
 
 FIX = Path(__file__).resolve().parents[3] / "fixtures"
 SC = load_scenario(FIX / "winter.json")
@@ -50,7 +58,7 @@ def test_waypoints_through_shared_wall():
 def test_vary_scenario():
     v = vary_scenario(SC, 4)
     assert v.id == f"{SC.id}-s4" and v == vary_scenario(SC, 4) and v != vary_scenario(SC, 5)
-    assert SC.id != v.id and SC == load_scenario(FIX / "winter.json")
+    assert SC.id != v.id and load_scenario(FIX / "winter.json") == SC
 
 
 def test_ppd_exact():

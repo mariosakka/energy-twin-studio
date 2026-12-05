@@ -1,7 +1,7 @@
 """Detection metrics: sample-level, event-level, false alarms, delay (ticks)."""
 from __future__ import annotations
 
-from typing import Iterable
+from collections.abc import Iterable
 
 
 def _ratio(a: float, b: float) -> float | None:

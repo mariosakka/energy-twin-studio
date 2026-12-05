@@ -4,10 +4,21 @@ from __future__ import annotations
 import numpy as np
 
 from energytwin.contracts import (
-    Actions, BuildingState, Scenario, StateAndEnergy, WeatherRow, ZoneAction, ZoneState,
+    Actions,
+    BuildingState,
+    Scenario,
+    StateAndEnergy,
+    WeatherRow,
+    ZoneAction,
+    ZoneState,
 )
 from energytwin.contracts.constants import (
-    AIR_CP_J_KG_K, AIR_DENSITY_KG_M3, COP_COOL, COP_HEAT, FAN_W_PER_M3_S, PERSON_SENSIBLE_W,
+    AIR_CP_J_KG_K,
+    AIR_DENSITY_KG_M3,
+    COP_COOL,
+    COP_HEAT,
+    FAN_W_PER_M3_S,
+    PERSON_SENSIBLE_W,
 )
 from energytwin.contracts.snapshot import EnergyInterval
 
@@ -62,7 +73,7 @@ def advance(scenario: Scenario, state: BuildingState, actions: Actions, weather:
                            weather.temperature_c, q_w, ua, dt_s, np.full(len(zs), n))
 
     zones, condensate, hvac_w, equip_w = {}, {}, {}, 0.0
-    for z, t in zip(zs, t_end):
+    for z, t in zip(zs, t_end, strict=False):
         s = state.zones[z.id]
         w, co2, cond = air_step(float(t), s.humidity_ratio_kg_kg, s.co2_ppm, z.volume_m3,
                                 occ[z.id], applied[z.id].airflow_m3_s, weather.temperature_c,
