@@ -1,0 +1,68 @@
+[
+  {
+    "id": "A0",
+    "title": "Foundation and contracts",
+    "depends_on": []
+  },
+  {
+    "id": "A1",
+    "title": "Physics and PV",
+    "depends_on": [
+      "A0"
+    ]
+  },
+  {
+    "id": "A2",
+    "title": "Occupants and comfort",
+    "depends_on": [
+      "A0"
+    ]
+  },
+  {
+    "id": "A3",
+    "title": "Dataset and ML",
+    "depends_on": [
+      "A0"
+    ]
+  },
+  {
+    "id": "A4",
+    "title": "Controllers and faults",
+    "depends_on": [
+      "A0"
+    ]
+  },
+  {
+    "id": "A5",
+    "title": "3D studio frontend",
+    "depends_on": [
+      "A0"
+    ]
+  },
+  {
+    "id": "A6",
+    "title": "CLI and API",
+    "depends_on": [
+      "A0"
+    ]
+  },
+  {
+    "id": "A7",
+    "title": "Integration and experiments",
+    "depends_on": [
+      "A1",
+      "A2",
+      "A3",
+      "A4",
+      "A5",
+      "A6"
+    ]
+  },
+  {
+    "id": "A8",
+    "title": "Independent validation and report",
+    "depends_on": [
+      "A7"
+    ]
+  }
+]

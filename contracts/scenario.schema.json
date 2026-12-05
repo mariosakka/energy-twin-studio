@@ -1,0 +1,334 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "season": {
+      "enum": [
+        "summer",
+        "winter"
+      ]
+    },
+    "start_utc": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "dt_s": {
+      "const": 900
+    },
+    "steps": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 35040
+    },
+    "zones": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "x_m": {
+            "type": "number"
+          },
+          "z_m": {
+            "type": "number"
+          },
+          "width_m": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "depth_m": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "height_m": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "ua_ext_w_k": {
+            "type": "number",
+            "minimum": 0
+          },
+          "capacitance_j_k": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "window_area_m2": {
+            "type": "number",
+            "minimum": 0
+          },
+          "shgc": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "initial_temperature_c": {
+            "type": "number"
+          },
+          "initial_rh_pct": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "initial_co2_ppm": {
+            "type": "number",
+            "minimum": 0
+          },
+          "equipment_w": {
+            "type": "number",
+            "minimum": 0
+          },
+          "heating_capacity_w": {
+            "type": "number",
+            "minimum": 0
+          },
+          "cooling_capacity_w": {
+            "type": "number",
+            "minimum": 0
+          },
+          "max_airflow_m3_s": {
+            "type": "number",
+            "minimum": 0
+          },
+          "radiant_offset_c": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "x_m",
+          "z_m",
+          "width_m",
+          "depth_m",
+          "height_m",
+          "ua_ext_w_k",
+          "capacitance_j_k",
+          "window_area_m2",
+          "shgc",
+          "initial_temperature_c",
+          "initial_rh_pct",
+          "initial_co2_ppm",
+          "equipment_w",
+          "heating_capacity_w",
+          "cooling_capacity_w",
+          "max_airflow_m3_s",
+          "radiant_offset_c"
+        ]
+      }
+    },
+    "edges": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "a": {
+            "type": "string",
+            "minLength": 1
+          },
+          "b": {
+            "type": "string",
+            "minLength": 1
+          },
+          "ua_w_k": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "a",
+          "b",
+          "ua_w_k"
+        ]
+      }
+    },
+    "occupants": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "clo": {
+            "type": "number",
+            "minimum": 0
+          },
+          "met": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "schedule": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "start_tick": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "end_tick": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "zone_id": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "start_tick",
+                "end_tick",
+                "zone_id"
+              ]
+            }
+          }
+        },
+        "required": [
+          "id",
+          "clo",
+          "met",
+          "schedule"
+        ]
+      }
+    },
+    "weather": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "tick": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "temperature_c": {
+            "type": "number"
+          },
+          "rh_pct": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "facade_irradiance_w_m2": {
+            "type": "number",
+            "minimum": 0
+          },
+          "pv_irradiance_w_m2": {
+            "type": "number",
+            "minimum": 0
+          },
+          "wind_m_s": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "tick",
+          "temperature_c",
+          "rh_pct",
+          "facade_irradiance_w_m2",
+          "pv_irradiance_w_m2",
+          "wind_m_s"
+        ]
+      }
+    },
+    "pv": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "panel_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "inverter_efficiency": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "required": [
+        "panel_count",
+        "inverter_efficiency"
+      ]
+    },
+    "tariff_per_kwh": {
+      "type": "number",
+      "minimum": 0
+    },
+    "currency": {
+      "const": "RON"
+    },
+    "faults": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "enum": [
+              "offset",
+              "stuck",
+              "dropout",
+              "pv_derate"
+            ]
+          },
+          "sensor_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "start_tick": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "duration_ticks": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "value": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "kind",
+          "sensor_id",
+          "start_tick",
+          "duration_ticks",
+          "value"
+        ]
+      }
+    }
+  },
+  "required": [
+    "schema_version",
+    "id",
+    "season",
+    "start_utc",
+    "dt_s",
+    "steps",
+    "zones",
+    "edges",
+    "occupants",
+    "weather",
+    "pv",
+    "tariff_per_kwh",
+    "currency",
+    "faults"
+  ]
+}

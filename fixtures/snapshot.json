@@ -1,0 +1,64 @@
+{
+  "schema_version": "1.0",
+  "run_id": "mock-001",
+  "tick": 1,
+  "timestamp_utc": "2025-08-08T00:15:00Z",
+  "zones": {
+    "office": {
+      "temperature_c": 24,
+      "rh_pct": 50,
+      "co2_ppm": 420,
+      "observed_temperature_c": 24,
+      "observed_rh_pct": 50,
+      "observed_co2_ppm": 420,
+      "occupant_ids": [],
+      "hvac_thermal_w": 0,
+      "airflow_m3_s": 0,
+      "comfort": []
+    },
+    "meeting": {
+      "temperature_c": 24.2,
+      "rh_pct": 50,
+      "co2_ppm": 420,
+      "observed_temperature_c": 24.2,
+      "observed_rh_pct": 50,
+      "observed_co2_ppm": 420,
+      "occupant_ids": [],
+      "hvac_thermal_w": 0,
+      "airflow_m3_s": 0,
+      "comfort": []
+    },
+    "lounge": {
+      "temperature_c": 24.1,
+      "rh_pct": 50,
+      "co2_ppm": 420,
+      "observed_temperature_c": 24.1,
+      "observed_rh_pct": 50,
+      "observed_co2_ppm": 420,
+      "occupant_ids": [],
+      "hvac_thermal_w": 0,
+      "airflow_m3_s": 0,
+      "comfort": []
+    }
+  },
+  "occupants": [],
+  "energy": {
+    "load_kwh": 0,
+    "hvac_kwh": 0,
+    "equipment_kwh": 0,
+    "pv_kwh": 0,
+    "import_kwh": 0,
+    "export_kwh": 0,
+    "cost": 0,
+    "peak_interval_kw": 0
+  },
+  "decision": {
+    "controller": "fixed",
+    "reason": "mock empty building",
+    "feasible": true,
+    "candidates": 1,
+    "predicted_temperature_c": {},
+    "fallback": null
+  },
+  "alerts": []
+}
