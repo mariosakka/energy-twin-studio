@@ -1,0 +1,17 @@
+validate rc=0 2s
+cli_dataset rc=0 7s
+cli_train rc=0 19s
+cli_evaluate rc=0 6s
+smoke rc=0 25s
+d12_winter_linear rc=0 41s
+d12_summer_linear rc=0 42s
+d12_winter_mlp rc=0 42s
+d12_summer_mlp rc=0 42s
+d12_winter_rf rc=0 45s
+d12_summer_rf rc=0 45s
+faults rc=0 85s
+compare_summer rc=0 321s
+compare_winter rc=0 321s
+matched_winter rc=0 321s
+matched_summer rc=0 322s
+PIPE_DONE

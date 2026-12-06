@@ -89,3 +89,18 @@ def test_dataset_is_deterministic(scenarios, tmp_path):
         eng.dataset([scenarios["summer"]], SEEDS[:4], tmp_path / f"d{i}")
     a, b = (pd.read_csv(tmp_path / f"d{i}" / "rows.csv") for i in (0, 1))
     pd.testing.assert_frame_equal(a, b)
+
+
+def test_pmv_reactive_differs_from_physics_lookahead_in_winter(scenarios, tmp_path):
+    """D1/D6: same scenario and seed, pmv (previous-interval occupancy) must not equal physics (schedule
+    lookahead + pre-conditioning); the reactive one arrives colder, the schedule-aware one pre-heats."""
+    eng = SimEngine()
+    first_occupied_temp = {}
+    for c in ("pmv", "physics"):
+        eng.simulate(scenarios["winter"], c, 401, tmp_path / c)
+        z = pd.read_csv(tmp_path / c / "zones.csv")
+        occ = z[z.occupancy > 0].sort_values("tick").groupby("zone_id").first()
+        first_occupied_temp[c] = occ.temperature_c.mean()
+    a, b = (pd.read_csv(tmp_path / c / "zones.csv") for c in ("pmv", "physics"))
+    assert not a.hvac_thermal_w.equals(b.hvac_thermal_w)
+    assert first_occupied_temp["physics"] > first_occupied_temp["pmv"] + 1.0

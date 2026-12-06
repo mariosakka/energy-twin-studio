@@ -1,104 +1,74 @@
 {
   "detectors": {
     "isolation_forest": {
-      "alert_ticks": [
-        41,
-        42,
-        43,
-        44,
-        45,
-        46,
-        47,
-        48,
-        49,
-        50,
-        51,
-        52,
-        53,
-        54,
-        55,
-        56,
-        57,
-        58,
-        59,
-        60,
-        61,
-        62,
-        63,
-        64,
-        65,
-        66,
-        67,
-        68,
-        69,
-        70
-      ],
-      "alerts_total": 30,
       "delays_ticks": [
+        0,
         1,
-        0
+        0,
+        1,
+        3,
+        1,
+        2,
+        1,
+        4,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        1
       ],
       "event_recall": 1.0,
-      "events": 2,
-      "events_detected": 2,
-      "f1": 0.6521739130434783,
-      "false_alarms": 15,
-      "mean_delay_ticks": 0.5,
-      "precision": 0.5,
-      "recall": 0.9375,
+      "events": 16,
+      "events_detected": 16,
+      "f1": 0.6442307692307693,
+      "false_alarms": 13,
+      "mean_delay_ticks": 1.1875,
+      "precision": 0.8375,
+      "recall": 0.5234375,
       "same_trace_as_no_detection": true
     },
     "residual_threshold": {
-      "alert_ticks": [
-        40,
-        41,
-        42,
-        43,
-        44,
-        45,
-        46,
-        47,
-        48,
-        49,
-        50,
-        51,
-        52,
-        53,
-        54,
-        55,
-        56,
-        57,
-        58,
-        59,
-        60,
-        61,
-        62,
-        63,
-        64,
-        65,
-        66,
-        67,
-        68,
-        69,
-        70,
-        78
-      ],
-      "alerts_total": 98,
       "delays_ticks": [
         0,
-        0
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1
       ],
       "event_recall": 1.0,
-      "events": 2,
-      "events_detected": 2,
-      "f1": 0.6666666666666666,
-      "false_alarms": 16,
-      "mean_delay_ticks": 0.0,
-      "precision": 0.5,
+      "events": 16,
+      "events_detected": 16,
+      "f1": 0.9175627240143369,
+      "false_alarms": 23,
+      "mean_delay_ticks": 0.5,
+      "precision": 0.847682119205298,
       "recall": 1.0,
       "same_trace_as_no_detection": true
     }
   },
+  "eval_seeds": [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49
+  ],
   "faults": [
     {
       "duration_ticks": 12,
@@ -115,30 +85,710 @@
       "value": 0.3
     }
   ],
-  "healthy_residual_rows": 97,
+  "fit_seeds": [
+    10000,
+    10001,
+    10002
+  ],
+  "healthy_residual_rows": 291,
   "impact_of_faults_vs_healthy": {
-    "co2_violation_person_hours": 0.0,
-    "comfort_fraction": 0.02430555555555558,
-    "comfort_violation_person_hours": -1.75,
-    "cost": 0.30921211127839365,
-    "export_kwh": -1.031523866740536,
-    "hvac_kwh": 0.22913025119672703,
-    "import_kwh": 0.30921211127839365,
-    "invalid_comfort_person_hours": 0.0,
-    "occupied_person_hours": 0.0,
-    "peak_kw": -0.0037545032709300763,
-    "pv_kwh": -1.1116057268222033,
-    "total_load_kwh": 0.22913025119672703,
-    "worst_profile_violation_hours": -0.25
+    "seed-42": {
+      "co2_violation_person_hours": 0.0,
+      "comfort_fraction": -0.00694444444444442,
+      "comfort_violation_person_hours": 0.5,
+      "cost": -0.02657274980570823,
+      "export_kwh": -1.3927027933189144,
+      "hvac_kwh": 0.24039996634550675,
+      "import_kwh": -0.02657274980570823,
+      "invalid_comfort_person_hours": 0.0,
+      "occupied_person_hours": 0.0,
+      "peak_kw": -0.004254693208196603,
+      "pv_kwh": -1.1257300771676988,
+      "total_load_kwh": 0.24039996634550853,
+      "worst_profile_violation_hours": -0.75
+    },
+    "seed-43": {
+      "co2_violation_person_hours": 0.0,
+      "comfort_fraction": -0.00347222222222221,
+      "comfort_violation_person_hours": 0.25,
+      "cost": 0.01813339281367643,
+      "export_kwh": -1.3522189053236366,
+      "hvac_kwh": 0.24462222096961383,
+      "import_kwh": 0.01813339281367643,
+      "invalid_comfort_person_hours": 0.0,
+      "occupied_person_hours": 0.0,
+      "peak_kw": -0.005104565883709,
+      "pv_kwh": -1.1257300771676988,
+      "total_load_kwh": 0.24462222096961383,
+      "worst_profile_violation_hours": -0.5
+    },
+    "seed-44": {
+      "co2_violation_person_hours": 0.0,
+      "comfort_fraction": -0.00347222222222221,
+      "comfort_violation_person_hours": 0.25,
+      "cost": -0.03241726381868948,
+      "export_kwh": -1.4041620933207861,
+      "hvac_kwh": 0.24601475233439807,
+      "import_kwh": -0.03241726381868948,
+      "invalid_comfort_person_hours": 0.0,
+      "occupied_person_hours": 0.0,
+      "peak_kw": -0.004709129940363432,
+      "pv_kwh": -1.1257300771676988,
+      "total_load_kwh": 0.24601475233439984,
+      "worst_profile_violation_hours": 0.0
+    },
+    "seed-45": {
+      "co2_violation_person_hours": 0.0,
+      "comfort_fraction": -0.00694444444444442,
+      "comfort_violation_person_hours": 0.5,
+      "cost": -0.05669121931191268,
+      "export_kwh": -1.4185652671857327,
+      "hvac_kwh": 0.23614397070612192,
+      "import_kwh": -0.05669121931191268,
+      "invalid_comfort_person_hours": 0.0,
+      "occupied_person_hours": 0.0,
+      "peak_kw": -0.003923678326362756,
+      "pv_kwh": -1.1257300771676988,
+      "total_load_kwh": 0.23614397070612192,
+      "worst_profile_violation_hours": -0.75
+    },
+    "seed-46": {
+      "co2_violation_person_hours": 0.0,
+      "comfort_fraction": -0.00347222222222221,
+      "comfort_violation_person_hours": 0.25,
+      "cost": -0.001404247080904586,
+      "export_kwh": -1.371649547357173,
+      "hvac_kwh": 0.24451522310857143,
+      "import_kwh": -0.001404247080904586,
+      "invalid_comfort_person_hours": 0.0,
+      "occupied_person_hours": 0.0,
+      "peak_kw": -0.004359114530015029,
+      "pv_kwh": -1.1257300771676988,
+      "total_load_kwh": 0.24451522310857143,
+      "worst_profile_violation_hours": -1.0
+    },
+    "seed-47": {
+      "co2_violation_person_hours": 0.0,
+      "comfort_fraction": -0.00694444444444442,
+      "comfort_violation_person_hours": 0.5,
+      "cost": 0.009313200700170166,
+      "export_kwh": -1.3604233473148764,
+      "hvac_kwh": 0.24400647084734928,
+      "import_kwh": 0.009313200700170166,
+      "invalid_comfort_person_hours": 0.0,
+      "occupied_person_hours": 0.0,
+      "peak_kw": -0.004085859195626984,
+      "pv_kwh": -1.1257300771676988,
+      "total_load_kwh": 0.24400647084734928,
+      "worst_profile_violation_hours": -0.25
+    },
+    "seed-48": {
+      "co2_violation_person_hours": 0.0,
+      "comfort_fraction": -0.00347222222222221,
+      "comfort_violation_person_hours": 0.25,
+      "cost": -0.04826291145284012,
+      "export_kwh": -1.417889232705357,
+      "hvac_kwh": 0.24389624408481936,
+      "import_kwh": -0.04826291145284012,
+      "invalid_comfort_person_hours": 0.0,
+      "occupied_person_hours": 0.0,
+      "peak_kw": -0.004972517765484574,
+      "pv_kwh": -1.1257300771676988,
+      "total_load_kwh": 0.24389624408482113,
+      "worst_profile_violation_hours": -0.75
+    },
+    "seed-49": {
+      "co2_violation_person_hours": 0.0,
+      "comfort_fraction": -0.00694444444444442,
+      "comfort_violation_person_hours": 0.5,
+      "cost": -0.02722526759313748,
+      "export_kwh": -1.3960931276761772,
+      "hvac_kwh": 0.24313778291534405,
+      "import_kwh": -0.02722526759313748,
+      "invalid_comfort_person_hours": 0.0,
+      "occupied_person_hours": 0.0,
+      "peak_kw": -0.00633162957967337,
+      "pv_kwh": -1.1257300771676988,
+      "total_load_kwh": 0.24313778291534227,
+      "worst_profile_violation_hours": -0.75
+    }
+  },
+  "per_seed": {
+    "seed-42": {
+      "isolation_forest": {
+        "alert_ticks": [
+          38,
+          40,
+          41,
+          43,
+          44,
+          45,
+          48,
+          49,
+          50,
+          51,
+          54,
+          55,
+          56,
+          57
+        ],
+        "alerts_total": 14,
+        "delays_ticks": [
+          0,
+          1
+        ],
+        "event_recall": 1.0,
+        "events": 2,
+        "events_detected": 2,
+        "f1": 0.7333333333333334,
+        "false_alarms": 3,
+        "mean_delay_ticks": 0.5,
+        "precision": 0.7857142857142857,
+        "recall": 0.6875,
+        "same_trace_as_no_detection": true
+      },
+      "residual_threshold": {
+        "alert_ticks": [
+          8,
+          40,
+          41,
+          42,
+          43,
+          44,
+          45,
+          46,
+          47,
+          48,
+          49,
+          50,
+          51,
+          52,
+          53,
+          54,
+          55,
+          56,
+          70,
+          91
+        ],
+        "alerts_total": 24,
+        "delays_ticks": [
+          0,
+          1
+        ],
+        "event_recall": 1.0,
+        "events": 2,
+        "events_detected": 2,
+        "f1": 0.888888888888889,
+        "false_alarms": 4,
+        "mean_delay_ticks": 0.5,
+        "precision": 0.8,
+        "recall": 1.0,
+        "same_trace_as_no_detection": true
+      }
+    },
+    "seed-43": {
+      "isolation_forest": {
+        "alert_ticks": [
+          18,
+          27,
+          40,
+          45,
+          46,
+          47,
+          48,
+          49,
+          50,
+          51,
+          52,
+          53,
+          56
+        ],
+        "alerts_total": 13,
+        "delays_ticks": [
+          0,
+          1
+        ],
+        "event_recall": 1.0,
+        "events": 2,
+        "events_detected": 2,
+        "f1": 0.6896551724137931,
+        "false_alarms": 3,
+        "mean_delay_ticks": 0.5,
+        "precision": 0.7692307692307693,
+        "recall": 0.625,
+        "same_trace_as_no_detection": true
+      },
+      "residual_threshold": {
+        "alert_ticks": [
+          1,
+          8,
+          27,
+          40,
+          41,
+          42,
+          43,
+          44,
+          45,
+          46,
+          47,
+          48,
+          49,
+          50,
+          51,
+          52,
+          53,
+          54,
+          55,
+          56
+        ],
+        "alerts_total": 24,
+        "delays_ticks": [
+          0,
+          1
+        ],
+        "event_recall": 1.0,
+        "events": 2,
+        "events_detected": 2,
+        "f1": 0.888888888888889,
+        "false_alarms": 4,
+        "mean_delay_ticks": 0.5,
+        "precision": 0.8,
+        "recall": 1.0,
+        "same_trace_as_no_detection": true
+      }
+    },
+    "seed-44": {
+      "isolation_forest": {
+        "alert_ticks": [
+          37,
+          43,
+          44,
+          45,
+          47,
+          49,
+          50,
+          51
+        ],
+        "alerts_total": 8,
+        "delays_ticks": [
+          3,
+          1
+        ],
+        "event_recall": 1.0,
+        "events": 2,
+        "events_detected": 2,
+        "f1": 0.5833333333333334,
+        "false_alarms": 1,
+        "mean_delay_ticks": 2.0,
+        "precision": 0.875,
+        "recall": 0.4375,
+        "same_trace_as_no_detection": true
+      },
+      "residual_threshold": {
+        "alert_ticks": [
+          40,
+          41,
+          42,
+          43,
+          44,
+          45,
+          46,
+          47,
+          48,
+          49,
+          50,
+          51,
+          52,
+          53,
+          54,
+          55,
+          56,
+          72
+        ],
+        "alerts_total": 21,
+        "delays_ticks": [
+          0,
+          1
+        ],
+        "event_recall": 1.0,
+        "events": 2,
+        "events_detected": 2,
+        "f1": 0.9411764705882353,
+        "false_alarms": 2,
+        "mean_delay_ticks": 0.5,
+        "precision": 0.8888888888888888,
+        "recall": 1.0,
+        "same_trace_as_no_detection": true
+      }
+    },
+    "seed-45": {
+      "isolation_forest": {
+        "alert_ticks": [
+          42,
+          45,
+          46,
+          47,
+          49,
+          50,
+          51,
+          55
+        ],
+        "alerts_total": 8,
+        "delays_ticks": [
+          2,
+          1
+        ],
+        "event_recall": 1.0,
+        "events": 2,
+        "events_detected": 2,
+        "f1": 0.6666666666666666,
+        "false_alarms": 0,
+        "mean_delay_ticks": 1.5,
+        "precision": 1.0,
+        "recall": 0.5,
+        "same_trace_as_no_detection": true
+      },
+      "residual_threshold": {
+        "alert_ticks": [
+          40,
+          41,
+          42,
+          43,
+          44,
+          45,
+          46,
+          47,
+          48,
+          49,
+          50,
+          51,
+          52,
+          53,
+          54,
+          55,
+          56,
+          75
+        ],
+        "alerts_total": 22,
+        "delays_ticks": [
+          0,
+          1
+        ],
+        "event_recall": 1.0,
+        "events": 2,
+        "events_detected": 2,
+        "f1": 0.9411764705882353,
+        "false_alarms": 2,
+        "mean_delay_ticks": 0.5,
+        "precision": 0.8888888888888888,
+        "recall": 1.0,
+        "same_trace_as_no_detection": true
+      }
+    },
+    "seed-46": {
+      "isolation_forest": {
+        "alert_ticks": [
+          11,
+          44,
+          46,
+          49,
+          50,
+          51,
+          87
+        ],
+        "alerts_total": 7,
+        "delays_ticks": [
+          4,
+          1
+        ],
+        "event_recall": 1.0,
+        "events": 2,
+        "events_detected": 2,
+        "f1": 0.43478260869565216,
+        "false_alarms": 2,
+        "mean_delay_ticks": 2.5,
+        "precision": 0.7142857142857143,
+        "recall": 0.3125,
+        "same_trace_as_no_detection": true
+      },
+      "residual_threshold": {
+        "alert_ticks": [
+          2,
+          40,
+          41,
+          42,
+          43,
+          44,
+          45,
+          46,
+          47,
+          48,
+          49,
+          50,
+          51,
+          52,
+          53,
+          54,
+          55,
+          56,
+          81,
+          95
+        ],
+        "alerts_total": 23,
+        "delays_ticks": [
+          0,
+          1
+        ],
+        "event_recall": 1.0,
+        "events": 2,
+        "events_detected": 2,
+        "f1": 0.888888888888889,
+        "false_alarms": 4,
+        "mean_delay_ticks": 0.5,
+        "precision": 0.8,
+        "recall": 1.0,
+        "same_trace_as_no_detection": true
+      }
+    },
+    "seed-47": {
+      "isolation_forest": {
+        "alert_ticks": [
+          39,
+          41,
+          43,
+          46,
+          48,
+          49,
+          50,
+          51,
+          52,
+          55,
+          59,
+          67
+        ],
+        "alerts_total": 12,
+        "delays_ticks": [
+          1,
+          1
+        ],
+        "event_recall": 1.0,
+        "events": 2,
+        "events_detected": 2,
+        "f1": 0.6428571428571429,
+        "false_alarms": 3,
+        "mean_delay_ticks": 1.0,
+        "precision": 0.75,
+        "recall": 0.5625,
+        "same_trace_as_no_detection": true
+      },
+      "residual_threshold": {
+        "alert_ticks": [
+          40,
+          41,
+          42,
+          43,
+          44,
+          45,
+          46,
+          47,
+          48,
+          49,
+          50,
+          51,
+          52,
+          53,
+          54,
+          55,
+          56,
+          71
+        ],
+        "alerts_total": 21,
+        "delays_ticks": [
+          0,
+          1
+        ],
+        "event_recall": 1.0,
+        "events": 2,
+        "events_detected": 2,
+        "f1": 0.9411764705882353,
+        "false_alarms": 2,
+        "mean_delay_ticks": 0.5,
+        "precision": 0.8888888888888888,
+        "recall": 1.0,
+        "same_trace_as_no_detection": true
+      }
+    },
+    "seed-48": {
+      "isolation_forest": {
+        "alert_ticks": [
+          41,
+          42,
+          43,
+          44,
+          48,
+          49,
+          50,
+          51,
+          52,
+          53,
+          56
+        ],
+        "alerts_total": 11,
+        "delays_ticks": [
+          1,
+          1
+        ],
+        "event_recall": 1.0,
+        "events": 2,
+        "events_detected": 2,
+        "f1": 0.7407407407407406,
+        "false_alarms": 1,
+        "mean_delay_ticks": 1.0,
+        "precision": 0.9090909090909091,
+        "recall": 0.625,
+        "same_trace_as_no_detection": true
+      },
+      "residual_threshold": {
+        "alert_ticks": [
+          40,
+          41,
+          42,
+          43,
+          44,
+          45,
+          46,
+          47,
+          48,
+          49,
+          50,
+          51,
+          52,
+          53,
+          54,
+          55,
+          56
+        ],
+        "alerts_total": 20,
+        "delays_ticks": [
+          0,
+          1
+        ],
+        "event_recall": 1.0,
+        "events": 2,
+        "events_detected": 2,
+        "f1": 0.9696969696969697,
+        "false_alarms": 1,
+        "mean_delay_ticks": 0.5,
+        "precision": 0.9411764705882353,
+        "recall": 1.0,
+        "same_trace_as_no_detection": true
+      }
+    },
+    "seed-49": {
+      "isolation_forest": {
+        "alert_ticks": [
+          40,
+          43,
+          45,
+          48,
+          49,
+          50,
+          51
+        ],
+        "alerts_total": 7,
+        "delays_ticks": [
+          0,
+          1
+        ],
+        "event_recall": 1.0,
+        "events": 2,
+        "events_detected": 2,
+        "f1": 0.6086956521739131,
+        "false_alarms": 0,
+        "mean_delay_ticks": 0.5,
+        "precision": 1.0,
+        "recall": 0.4375,
+        "same_trace_as_no_detection": true
+      },
+      "residual_threshold": {
+        "alert_ticks": [
+          4,
+          24,
+          40,
+          41,
+          42,
+          43,
+          44,
+          45,
+          46,
+          47,
+          48,
+          49,
+          50,
+          51,
+          52,
+          53,
+          54,
+          55,
+          56,
+          69
+        ],
+        "alerts_total": 23,
+        "delays_ticks": [
+          0,
+          1
+        ],
+        "event_recall": 1.0,
+        "events": 2,
+        "events_detected": 2,
+        "f1": 0.888888888888889,
+        "false_alarms": 4,
+        "mean_delay_ticks": 0.5,
+        "precision": 0.8,
+        "recall": 1.0,
+        "same_trace_as_no_detection": true
+      }
+    }
+  },
+  "sensor_noise": {
+    "co2_ppm": 10.0,
+    "pv_power_w": 0.01,
+    "rh_pct": 1.0,
+    "temperature_c": 0.1
   },
   "synthetic": true,
   "thresholds": {
-    "lounge.co2_ppm": 0.0,
-    "lounge.temperature_c": 0.001510856089198707,
-    "meeting.co2_ppm": 0.0,
-    "meeting.temperature_c": 0.0008315362664805542,
-    "office.co2_ppm": 0.0,
-    "office.temperature_c": 0.001583720828232057,
-    "pv.power_w": 0.0
-  }
+    "lounge.co2_ppm": 26.150277032904807,
+    "lounge.temperature_c": 0.3305628991580897,
+    "meeting.co2_ppm": 28.02412554671622,
+    "meeting.temperature_c": 0.3460193548900064,
+    "office.co2_ppm": 30.894240942847368,
+    "office.temperature_c": 0.3202794474927777,
+    "pv.power_w": 46.39375172698973
+  },
+  "tuning": {
+    "isolation_forest": {
+      "chosen": 0.02,
+      "grid": {
+        "0.001": 0.0,
+        "0.005": 0.0,
+        "0.01": 0.0,
+        "0.02": 0.010309278350515464,
+        "0.05": 0.030927835051546393
+      }
+    },
+    "residual_threshold": {
+      "chosen": 99.9,
+      "grid": {
+        "95.0": 0.25773195876288657,
+        "97.5": 0.13402061855670103,
+        "99.0": 0.07216494845360824,
+        "99.5": 0.041237113402061855,
+        "99.9": 0.010309278350515464
+      }
+    }
+  },
+  "twin": "perfect model (ADR-021)",
+  "validation_rows": 97,
+  "validation_seed": 10003
 }

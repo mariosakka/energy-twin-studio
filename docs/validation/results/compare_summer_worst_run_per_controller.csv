@@ -1,7 +1,7 @@
 controller,seed,uncomfortable_ph,comfort_violation_person_hours,invalid_comfort_person_hours,total_load_kwh
-fixed,206,45.5,5.75,39.75,16.423
-linear,206,36.25,2.75,33.5,18.498
-mlp,206,37.75,2.25,35.5,16.461
-physics,206,38.5,3,35.5,16.924
-pmv,206,38.5,3,35.5,16.924
-rf,206,38.75,5.75,33,16.279
+fixed,201,14.75,14.75,0,12.165
+linear,202,4.5,4.5,0,11.702
+mlp,202,2.5,2.5,0,11.893
+physics,202,4.5,4.5,0,11.562
+pmv,202,7,7,0,11.757
+rf,207,11.25,11.25,0,11.406

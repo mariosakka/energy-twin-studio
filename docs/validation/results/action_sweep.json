@@ -1,47 +1,47 @@
 {
   "n_test_rows": 1152,
   "airflow 0.026->0.2 m3/s, outdoor hotter than indoor by >3K": {
-    "n": 261,
+    "n": 224,
     "mean_dT_next_K": {
-      "physics": 0.2880558276186215,
-      "linear": -0.00012000034989975811,
-      "rf": 0.012680216063085411,
-      "mlp": 0.2890605920556792
+      "physics": 0.2662787346720799,
+      "linear": 0.2853946659576762,
+      "rf": 0.0019259527268252956,
+      "mlp": 0.20457924436599542
     }
   },
   "airflow 0.026->0.2 m3/s, outdoor colder than indoor by >3K": {
-    "n": 326,
+    "n": 381,
     "mean_dT_next_K": {
-      "physics": -0.36553641793253056,
-      "linear": -0.000120000349899699,
-      "rf": -0.05634279150702877,
-      "mlp": -0.5952091074384332
+      "physics": -0.3264453080959009,
+      "linear": -0.334945205437165,
+      "rf": -0.05925416931248812,
+      "mlp": -0.4770802269398645
     }
   },
   "hvac 0->+3000 W (all test rows)": {
     "n": 1152,
     "mean_dT_next_K": {
-      "physics": 0.7913885991145059,
-      "linear": 1.0582044001863928,
-      "rf": 0.4711308915742667,
-      "mlp": 0.9380859880773286
+      "physics": 0.7519327233255392,
+      "linear": 0.73257129600302,
+      "rf": 0.5521593828361555,
+      "mlp": 1.033696951430532
     }
   },
   "hvac 0->-3000 W (all test rows)": {
     "n": 1152,
     "mean_dT_next_K": {
-      "physics": -0.7913885991145055,
-      "linear": -1.058204400186393,
-      "rf": -0.4841610542597651,
-      "mlp": -0.9035049593558343
+      "physics": -0.7519327233255392,
+      "linear": -0.7325712960030198,
+      "rf": -0.4732263917021445,
+      "mlp": -0.8952172581208502
     }
   },
   "linear_conditioning": {
-    "sklearn_LinearRegression_train_MAE": 0.1700995214830403,
-    "standardized_OLS_train_MAE": 0.08772756647389397,
-    "sklearn_LinearRegression_test_MAE": 0.18081825419793335,
-    "standardized_OLS_test_MAE": 0.10841151406747036,
-    "feature_std_ratio_max_over_min_nonconstant": 7410780.451934583
+    "sklearn_LinearRegression_train_MAE": 0.18701661123971844,
+    "standardized_OLS_train_MAE": 0.09324244749813297,
+    "sklearn_LinearRegression_test_MAE": 0.1590134677276267,
+    "standardized_OLS_test_MAE": 0.09881878615905076,
+    "feature_std_ratio_max_over_min_nonconstant": 7219562.299858932
   },
   "note": "Surrogates learn only the simulator; the physics predictor shares the generating equations, so it is near-exact by construction."
 }

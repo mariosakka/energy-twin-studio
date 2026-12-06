@@ -9,19 +9,16 @@ The old copy under Google Drive is stale; do not work there.
 - Foundations: pre-push hook (`git config core.hooksPath .githooks`), gitleaks, ruff, test-change guard, pinned CI, Dependabot — see [development.md](development.md).
 
 ## Tested
-- Automated (CI): 155 backend tests (unit, contract, integration, acceptance), 40 frontend tests, typecheck/lint/build.
-- Manual runs by agents: full CLI pipeline (dataset → train → evaluate → compare 6 controllers × 8 held-out seeds × 2 seasons → faults → check on 202 runs); 5 Playwright specs incl. WebGL canvas (swiftshader).
-- Not established: generalization to unseen weather (held-out seeds vary only schedules), significance tests (8 seeds), MLP convergence, fault detection beyond 1 scenario/seed, real-GPU 3D demo.
+- Automated: 172 backend tests (unit, contract, integration, acceptance; 32 acceptance) as of the third validation, 40 frontend tests, typecheck/lint/build.
+- Manual runs by agents: full CLI pipeline (dataset → train → evaluate → compare 6 controllers × 8 held-out seeds × 2 seasons → faults → check on all run dirs; third validation in runs/validation3); 5 Playwright specs incl. WebGL canvas (swiftshader).
+- Not established: generalization to unseen weather (held-out seeds vary only schedules), significance tests (8 seeds), MLP convergence, fault detection beyond one scenario, real-GPU 3D demo.
 
 ## Open work (priority order) — details in [validation/README.md](validation/README.md) "Defects"
-1. D1 `pmv` ≡ `physics` controller (48/48 identical outputs): make `pmv` purely reactive (sensed/previous occupancy, no schedule), keep `physics` as lookahead reference.
-2. D2 summer fixture 32 °C at constant 60 % RH → invalid PMV for ~half the occupied hours; switch to course Bucharest weather (Lecture 2 p10) or vary RH.
-3. D6 one-step optimizer idles empty rooms (office drops to ~12 °C), no pre-heat → winter comfort loss.
-4. D3 linear surrogate unscaled (ill-conditioned; near-zero airflow response) → add StandardScaler.
-5. D5 fault detection expected values from healthy run → post-fault false alarms; add sensor noise; evaluate more scenarios/seeds.
-6. D7–D10 (CO2 rule vs 1000 ppm, RH not varied in dataset, doc/source fixes, CLI `--forecast-mode`).
-7. After fixes: rerun validation (commands in validation/README.md) and update the report numbers.
-8. Manual real-GPU check: `energytwin serve --runs-root runs` + `npm --prefix frontend run dev`, orbit, click a room, toggle overlays.
+Third validation (2026-12-06, commit 47af6ee, `runs/validation3`) closed D1-D3, D5, D6 (schedule-aware controllers), D8-D12; D7 accepted. Remaining:
+1. D13 MLP unconverged (MAE 0.2127, HVAC response too strong); D14 RF under-reacts to HVAC (summer comfort 0.849). Neither beats physics; tune or keep as disclosed limitations.
+2. Fault study: perfect-model twin (ADR-021), one scenario, residual detector 23 false alarms over 8 seeds; add model mismatch and more scenarios.
+3. Limitations to keep disclosed: reactive `pmv` arrives at 16.3 C in winter; CO2 not like-for-like (ADR-023); 8 seeds, no significance tests; held-out = unseen schedules, not unseen weather.
+4. Manual real-GPU check: `energytwin serve --runs-root runs` + `npm --prefix frontend run dev`, orbit, click a room, toggle overlays.
 
 ## Working conventions used so far
 - Parallel Sonnet agents per slice with disjoint owned paths ([agents/](agents/)); agents don't commit; the lead reviews, re-runs tests, commits per slice and pushes.

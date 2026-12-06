@@ -1,5 +1,5 @@
 """Action-sweep sensitivity (spec 06 T3): how does each next-temperature model respond to the two
-actuators compared with the physics predictor, on held-out TEST rows of runs/validation/data?
+actuators compared with the physics predictor, on held-out TEST rows of runs/validation3/data?
 Also: conditioning check for the linear baseline (scaled OLS vs sklearn LinearRegression).
     backend/.venv/Scripts/python docs/validation/scripts/action_sweep.py
 """
@@ -9,12 +9,11 @@ import json
 from pathlib import Path
 
 import numpy as np
-from sklearn.linear_model import LinearRegression
-
 from energytwin.ml import SplitManifest, load_dataset, load_model, split_frame
 from energytwin.physics import PhysicsTemperaturePredictor
+from sklearn.linear_model import LinearRegression
 
-D, M = Path("runs/validation/data"), Path("runs/validation/models")
+D, M = Path("runs/validation3/data"), Path("runs/validation3/models")
 ds, sp = load_dataset(D), SplitManifest.load(D / "split.json")
 te, tr = split_frame(ds.rows, sp, "test"), split_frame(ds.rows, sp, "train")
 phys = PhysicsTemperaturePredictor()

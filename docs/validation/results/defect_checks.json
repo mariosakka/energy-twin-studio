@@ -1,0 +1,168 @@
+{
+  "summer": {
+    "pmv_vs_physics_files_differing_of_seeds": {
+      "zones.csv": 8,
+      "energy.csv": 8,
+      "occupants.csv": 8,
+      "decisions.jsonl": 8,
+      "summary.json": 8,
+      "n_seeds": 8
+    },
+    "pmv_vs_physics_max_abs_summary_metric_diff": 3.0,
+    "invalid_hours": {
+      "fixed": {
+        "invalid_person_h_mean": 0.0,
+        "invalid_person_h_max": 0.0
+      },
+      "pmv": {
+        "invalid_person_h_mean": 0.0,
+        "invalid_person_h_max": 0.0
+      },
+      "physics": {
+        "invalid_person_h_mean": 0.0,
+        "invalid_person_h_max": 0.0
+      },
+      "linear": {
+        "invalid_person_h_mean": 0.0,
+        "invalid_person_h_max": 0.0
+      },
+      "rf": {
+        "invalid_person_h_mean": 0.0,
+        "invalid_person_h_max": 0.0
+      },
+      "mlp": {
+        "invalid_person_h_mean": 0.0,
+        "invalid_person_h_max": 0.0
+      }
+    },
+    "fallback_ticks_total": {
+      "fixed": 0,
+      "pmv": 0,
+      "physics": 0,
+      "linear": 0,
+      "rf": 0,
+      "mlp": 0
+    },
+    "arrival": {
+      "fixed": {
+        "zone_T_at_first_occupied_tick_mean_c": 23.81210284607668,
+        "min_c": 23.21951501807303,
+        "pmv_at_first_occupied_tick_mean": -0.33723809274387717,
+        "n_zone_seeds": 24
+      },
+      "pmv": {
+        "zone_T_at_first_occupied_tick_mean_c": 24.081264474668362,
+        "min_c": 23.219028304026693,
+        "pmv_at_first_occupied_tick_mean": -0.27287357516100125,
+        "n_zone_seeds": 24
+      },
+      "physics": {
+        "zone_T_at_first_occupied_tick_mean_c": 24.03163605834925,
+        "min_c": 23.161561016648932,
+        "pmv_at_first_occupied_tick_mean": -0.20518629716479575,
+        "n_zone_seeds": 24
+      },
+      "linear": {
+        "zone_T_at_first_occupied_tick_mean_c": 24.033695538703515,
+        "min_c": 23.173739467106177,
+        "pmv_at_first_occupied_tick_mean": -0.20464294005012476,
+        "n_zone_seeds": 24
+      },
+      "rf": {
+        "zone_T_at_first_occupied_tick_mean_c": 24.029634307063592,
+        "min_c": 23.158108352962937,
+        "pmv_at_first_occupied_tick_mean": -0.20550316375923428,
+        "n_zone_seeds": 24
+      },
+      "mlp": {
+        "zone_T_at_first_occupied_tick_mean_c": 24.025620797396098,
+        "min_c": 23.194180055450204,
+        "pmv_at_first_occupied_tick_mean": -0.2062436555766188,
+        "n_zone_seeds": 24
+      }
+    }
+  },
+  "winter": {
+    "pmv_vs_physics_files_differing_of_seeds": {
+      "zones.csv": 8,
+      "energy.csv": 8,
+      "occupants.csv": 8,
+      "decisions.jsonl": 8,
+      "summary.json": 8,
+      "n_seeds": 8
+    },
+    "pmv_vs_physics_max_abs_summary_metric_diff": 12.0,
+    "invalid_hours": {
+      "fixed": {
+        "invalid_person_h_mean": 0.0,
+        "invalid_person_h_max": 0.0
+      },
+      "pmv": {
+        "invalid_person_h_mean": 0.0,
+        "invalid_person_h_max": 0.0
+      },
+      "physics": {
+        "invalid_person_h_mean": 0.0,
+        "invalid_person_h_max": 0.0
+      },
+      "linear": {
+        "invalid_person_h_mean": 0.0,
+        "invalid_person_h_max": 0.0
+      },
+      "rf": {
+        "invalid_person_h_mean": 0.0,
+        "invalid_person_h_max": 0.0
+      },
+      "mlp": {
+        "invalid_person_h_mean": 0.0,
+        "invalid_person_h_max": 0.0
+      }
+    },
+    "fallback_ticks_total": {
+      "fixed": 0,
+      "pmv": 0,
+      "physics": 0,
+      "linear": 0,
+      "rf": 0,
+      "mlp": 0
+    },
+    "arrival": {
+      "fixed": {
+        "zone_T_at_first_occupied_tick_mean_c": 21.019398088405122,
+        "min_c": 20.764459524698317,
+        "pmv_at_first_occupied_tick_mean": -0.5232007591281809,
+        "n_zone_seeds": 24
+      },
+      "pmv": {
+        "zone_T_at_first_occupied_tick_mean_c": 16.334168443507867,
+        "min_c": 16.01904253625343,
+        "pmv_at_first_occupied_tick_mean": -1.5085509833431203,
+        "n_zone_seeds": 24
+      },
+      "physics": {
+        "zone_T_at_first_occupied_tick_mean_c": 19.261493505515137,
+        "min_c": 18.660151844601835,
+        "pmv_at_first_occupied_tick_mean": -0.9010662133822523,
+        "n_zone_seeds": 24
+      },
+      "linear": {
+        "zone_T_at_first_occupied_tick_mean_c": 19.279138790404378,
+        "min_c": 18.675231840264924,
+        "pmv_at_first_occupied_tick_mean": -0.8974709499914978,
+        "n_zone_seeds": 24
+      },
+      "rf": {
+        "zone_T_at_first_occupied_tick_mean_c": 19.46231053403975,
+        "min_c": 18.94745816374786,
+        "pmv_at_first_occupied_tick_mean": -0.8577054209464596,
+        "n_zone_seeds": 24
+      },
+      "mlp": {
+        "zone_T_at_first_occupied_tick_mean_c": 19.34533867154832,
+        "min_c": 18.883735110344688,
+        "pmv_at_first_occupied_tick_mean": -0.8830665315141268,
+        "n_zone_seeds": 24
+      }
+    }
+  }
+}

@@ -3,27 +3,27 @@
   "assignment": {
     "train": [
       "summer-s101:101",
-      "summer-s102:102",
       "summer-s104:104",
       "summer-s106:106",
       "summer-s107:107",
       "summer-s109:109",
-      "summer-s111:111",
       "summer-s112:112",
+      "summer:102",
+      "summer:111",
       "winter-s101:101",
-      "winter-s102:102",
       "winter-s104:104",
       "winter-s106:106",
       "winter-s107:107",
       "winter-s109:109",
-      "winter-s111:111",
-      "winter-s112:112"
+      "winter-s112:112",
+      "winter:102",
+      "winter:111"
     ],
     "validation": [
-      "summer-s105:105",
-      "summer-s108:108",
-      "winter-s105:105",
-      "winter-s108:108"
+      "summer:105",
+      "summer:108",
+      "winter:105",
+      "winter:108"
     ],
     "test": [
       "summer-s103:103",
@@ -32,5 +32,5 @@
       "winter-s110:110"
     ]
   },
-  "split_hash": "287e9c62a3f09f16a5ed120cf5e283188845981893d53499564e96886a4af11d"
+  "split_hash": "04f214bb9b2c09f3fd0a15d4350a496fa8fb3e91ab8781c3f5a45410a3e63ac6"
 }

@@ -3,10 +3,10 @@
     "summer",
     "winter"
   ],
-  "data_hash": "49d7813093944eb763eb425f63660e3e74a4f1e242a602262d847b74791bb6b9",
+  "data_hash": "67e99a8e724fe4c1111d69e4a98ae1f67654b21afc542f9138d55ac8a5d26758",
   "dt_s": 900,
   "feature_schema_version": "1",
-  "generator": "energytwin.sim.dataset v1: physics rollouts under random held (4-12 tick) heating/cooling/idle actions and random airflow; per-family seeded schedule (vary_scenario), weather offset/scale, UA and C within +-20%, initial temperature",
+  "generator": "energytwin.sim.dataset v1: physics rollouts under random held (4-12 tick) heating/cooling/idle actions and random airflow; per-family seeded schedule (vary_scenario), weather offset/scale, outdoor RH profile, UA and C within +-20%, initial temperature",
   "n_pv_rows": 2304,
   "n_rows": 6912,
   "note": "synthetic simulator data; surrogate accuracy only, no real-building claim",
@@ -29,6 +29,6 @@
     111,
     112
   ],
-  "split_hash": "287e9c62a3f09f16a5ed120cf5e283188845981893d53499564e96886a4af11d",
+  "split_hash": "04f214bb9b2c09f3fd0a15d4350a496fa8fb3e91ab8781c3f5a45410a3e63ac6",
   "synthetic": true
 }

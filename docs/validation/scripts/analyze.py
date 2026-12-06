@@ -1,7 +1,7 @@
-"""Paired comparisons vs fixed from runs/validation/compare_{summer,winter}/compare.csv.
+"""Paired comparisons vs fixed from runs/validation3/compare_{summer,winter}/compare.csv.
 Recomputes paired differences from the raw per-seed summaries (not from the engine's d_* columns)
 and writes small tables to docs/validation/results/. Run from repo root:
-    backend/.venv/Scripts/python docs/validation/scripts/analyze.py [runs/validation]
+    backend/.venv/Scripts/python docs/validation/scripts/analyze.py [runs/validation3]
 """
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-RUNS = Path(sys.argv[1] if len(sys.argv) > 1 else "runs/validation")
+RUNS = Path(sys.argv[1] if len(sys.argv) > 1 else "runs/validation3")
 OUT = Path("docs/validation/results")
 OUT.mkdir(parents=True, exist_ok=True)
 CTRL = ["fixed", "pmv", "physics", "linear", "rf", "mlp"]
@@ -59,15 +59,15 @@ def main(tag="compare", suffix=""):
         hdr = "| controller | load kWh | cost RON | peak kW | viol pers-h | comfort frac | invalid pers-h | CO2 viol pers-h |\n|---|---|---|---|---|---|---|---|"
         md.append(hdr)
         for r in rows:
-            f = lambda m: f"{r[m + '_mean']:.3f} +- {r[m + '_std']:.3f}"  # noqa: E731
+            f = lambda m, r=r: f"{r[m + '_mean']:.3f} +- {r[m + '_std']:.3f}"
             md.append(f"| {r['controller']} | {f('total_load_kwh')} | {f('cost')} | {f('peak_kw')} | "
                       f"{f('comfort_violation_person_hours')} | {f('comfort_fraction')} | "
                       f"{f('invalid_comfort_person_hours')} | {f('co2_violation_person_hours')} |")
-        md.append(f"\nPaired difference vs fixed (controller - fixed), mean +- std; (k/n) = seeds on which the "
-                  f"controller is worse than fixed (higher for all but comfort_fraction)\n")
+        md.append("\nPaired difference vs fixed (controller - fixed), mean +- std; (k/n) = seeds on which the "
+                  "controller is worse than fixed (higher for all but comfort_fraction)\n")
         md.append("| controller | d load | d cost | d peak | d viol | d comfort frac | d invalid | d CO2 viol |\n|---|---|---|---|---|---|---|---|")
         for r in rows[1:]:
-            g = lambda m: f"{r[f'd_{m}_mean']:+.3f} +- {r[f'd_{m}_std']:.3f} ({r[f'd_{m}_n_worse']}/{r['n']})"  # noqa: E731
+            g = lambda m, r=r: f"{r[f'd_{m}_mean']:+.3f} +- {r[f'd_{m}_std']:.3f} ({r[f'd_{m}_n_worse']}/{r['n']})"
             md.append(f"| {r['controller']} | {g('total_load_kwh')} | {g('cost')} | {g('peak_kw')} | "
                       f"{g('comfort_violation_person_hours')} | {g('comfort_fraction')} | "
                       f"{g('invalid_comfort_person_hours')} | {g('co2_violation_person_hours')} |")
