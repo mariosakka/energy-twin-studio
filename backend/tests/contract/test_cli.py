@@ -17,7 +17,7 @@ runner = CliRunner()
 
 @pytest.fixture(autouse=True)
 def fake(monkeypatch):
-    monkeypatch.setattr(engine_mod, "get_engine", lambda: FakeEngine())
+    monkeypatch.setattr(engine_mod, "get_engine", lambda **_: FakeEngine())
 
 
 def run(*args):
@@ -103,8 +103,13 @@ def test_serve_binds_localhost(monkeypatch):
     import uvicorn
     seen = {}
     monkeypatch.setattr(uvicorn, "run", lambda a, host, port: seen.update(host=host, port=port))
+    kw = {}
+    monkeypatch.setattr(engine_mod, "get_engine", lambda **k: kw.update(k) or FakeEngine())
     code, out = run("serve")
     assert code == 0 and seen == {"host": "127.0.0.1", "port": 8000}
+    assert kw == {"physics_fallback": True}  # interactive studio: explicit, visible fallback
+    run("serve", "--no-physics-fallback")
+    assert kw == {"physics_fallback": False}
 
 
 def test_forecast_mode_seeds_and_validation(tmp_path):

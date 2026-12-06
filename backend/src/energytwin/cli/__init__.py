@@ -145,13 +145,18 @@ def serve(host: str = typer.Option("127.0.0.1", "--host"),
           port: int = typer.Option(8000, "--port"),
           runs_root: Path = typer.Option(Path("runs"), "--runs-root"),
           static_dir: Path | None = typer.Option(None, "--static-dir",
-                                                 help="built frontend (default frontend/dist)")) -> None:
+                                                 help="built frontend (default frontend/dist)"),
+          physics_fallback: bool = typer.Option(
+              True, "--physics-fallback/--no-physics-fallback",
+              help="ML controllers fall back to the physics predictor (shown as the decision's "
+                   "fallback) instead of failing the run when a model is out of domain")) -> None:
     """Serve the API and, if built, the frontend at / (localhost by default)."""
     def run() -> OperationResult:
         import uvicorn
 
         from energytwin.api import create_app
-        application = create_app(engine_mod.get_engine(), runs_root, static_dir=static_dir or DEFAULT_DIST)
+        application = create_app(engine_mod.get_engine(physics_fallback=physics_fallback), runs_root,
+                                 static_dir=static_dir or DEFAULT_DIST)
         summary: dict = {"host": host, "port": port, "url": f"http://{host}:{port}/"}
         if not getattr(application.state, "static_dir", None):
             summary["hint"] = "frontend not built: run `npm --prefix frontend run build`"

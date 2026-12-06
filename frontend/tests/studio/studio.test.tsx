@@ -131,3 +131,19 @@ it('compare view lists session runs with summary metrics and fixture label', asy
   const row = await screen.findByTestId('compare-row-mock-1')
   await vi.waitFor(() => expect(row).toHaveTextContent(/0\.00/))
 })
+
+it('playback near the end requests only the remaining steps and stops cleanly', async () => {
+  const client = spyClient()
+  const create = client.createRun.bind(client)
+  client.createRun = async (b) => { const s = await create(b); return client.step(s.run_id, 0, 90) }
+  const user = userEvent.setup()
+  render(<Studio client={client} />)
+  await user.click(screen.getByTestId('create-run'))
+  await screen.findByText(/Tick 90 /)
+  await user.selectOptions(screen.getByTestId('speed-select'), '10')
+  await user.click(screen.getByTestId('play'))
+  await screen.findByText(/Tick 96 /, undefined, { timeout: 4000 })
+  expect(client.spies.step).toHaveBeenLastCalledWith(expect.any(String), 90, 6)
+  expect(screen.queryByRole('alert')).toBeNull()
+  expect(screen.getByTestId('play')).toBeDisabled()
+})

@@ -8,7 +8,7 @@ backend/.venv/Scripts/python -m pip install -c backend/requirements.lock -e "bac
 npm --prefix frontend ci
 git config core.hooksPath .githooks   # enable the pre-push gate
 ```
-Run the app with one command: build the UI once (`npm --prefix frontend run build`), then `energytwin serve --runs-root runs` and open http://127.0.0.1:8000 (serves `frontend/dist` with SPA fallback, API under `/v1`; `--static-dir` overrides the dist path; without a build the startup JSON prints a hint). For UI development: `energytwin serve` plus `npm --prefix frontend run dev` (Vite proxies `/v1` to the API). `VITE_USE_MOCK=1` runs the UI against a labeled development fixture.
+Run the app with one command: build the UI once (`npm --prefix frontend run build`), then `energytwin serve --runs-root runs` and open http://127.0.0.1:8000 (serves `frontend/dist` with SPA fallback, API under `/v1`; `--static-dir` overrides the dist path; without a build the startup JSON prints a hint). The studio enables the explicit physics fallback for ML controllers: an out-of-domain or missing model makes that decision use the physics predictor and shows it in the inspector's Fallback field, instead of failing the run (`--no-physics-fallback` restores the strict behaviour; CLI `simulate`/`compare` stay strict). For UI development: `energytwin serve` plus `npm --prefix frontend run dev` (Vite proxies `/v1` to the API). `VITE_USE_MOCK=1` runs the UI against a labeled development fixture.
 
 ## Commands
 | Purpose | Command | Pre-push | CI job |

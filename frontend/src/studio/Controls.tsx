@@ -13,8 +13,11 @@ export function Controls() {
     if (!playing) return
     const id = setInterval(() => {
       const s = st.getState()
-      if (s.run && s.run.snapshot.tick >= s.run.scenario.steps) return s.setPlaying(false)
-      void s.step(s.speed)
+      if (!s.run) return
+      const left = s.run.scenario.steps - s.run.snapshot.tick
+      if (left <= 0) return s.setPlaying(false)
+      if (s.busy) return // previous request still in flight: never send a stale expected_tick
+      void s.step(Math.min(s.speed, left))
     }, 1000)
     return () => clearInterval(id)
   }, [playing, st])
