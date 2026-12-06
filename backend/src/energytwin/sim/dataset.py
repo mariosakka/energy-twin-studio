@@ -23,8 +23,10 @@ GENERATOR = ("energytwin.sim.dataset v1: physics rollouts under random held (4-1
 
 
 def make_family_member(base: Scenario, seed: int) -> Scenario:
-    """Independent scenario family member: schedule variation + weather/thermal variation."""
-    sc = vary_scenario(base, seed)
+    """Independent scenario family member: schedule variation + weather/thermal variation.
+    Every third seed keeps the base schedule so training covers its full occupancy (e.g. all
+    occupants in the lounge at lunch); varied schedules alone never reach it (D12)."""
+    sc = base if seed % 3 == 0 else vary_scenario(base, seed)
     rng = np.random.default_rng((seed, 11, zlib.crc32(base.id.encode())))
     t_off, t_scale = rng.uniform(-4.0, 4.0), rng.uniform(0.8, 1.2)
     g_scale = rng.uniform(0.7, 1.3)

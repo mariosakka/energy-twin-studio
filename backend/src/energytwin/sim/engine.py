@@ -29,7 +29,7 @@ from energytwin.faults import (
     residuals,
 )
 from energytwin.occupants import vary_scenario
-from energytwin.physics import PhysicsAirPredictor, PhysicsTemperaturePredictor
+from energytwin.physics import PhysicsAirPredictor, PhysicsTemperaturePredictor, pv_ac_power_w
 
 from .artifacts import check_run, write_run
 from .dataset import generate_dataset
@@ -80,7 +80,9 @@ def _expected_from_reference(ref: Simulation) -> list[dict[str, float]]:
             _, co2 = air.next_air(z, float(t_next), s.rh_pct, s.co2_ppm, occ[z.id], a.airflow_m3_s,
                                   w, DT_S)
             e[f"{z.id}.temperature_c"], e[f"{z.id}.co2_ppm"] = float(t_next), co2
-        e[PV_SENSOR_ID] = ref.pv_ac[t - 1]
+        # healthy-array model from weather, never the run's own (possibly derated) output
+        e[PV_SENSOR_ID] = pv_ac_power_w(w.pv_irradiance_w_m2, w.temperature_c, sc.pv.panel_count,
+                                        sc.pv.inverter_efficiency)
         out.append(e)
     return out
 
@@ -328,18 +330,22 @@ class SimEngine:
                 write_run(sim, out / tag / name)
                 arts[f"{tag}/{name}"] = str(out / tag / name)
                 ticks = sorted({a.tick for a in sim.alerts})
-                m = detection_metrics(ticks, windows, n)
+                # an event counts as detected only by an alert on its own sensor (D11)
+                own = [sorted({a.tick for a in sim.alerts if a.sensor_id == f.sensor_id})
+                       for f in scenario.faults]
+                m = detection_metrics(ticks, windows, n, own)
                 m["alert_ticks"], m["alerts_total"] = ticks, len(sim.alerts)
                 m["same_trace_as_no_detection"] = sim.summary() == plain.summary() and \
                     [d.actions for d in sim.decisions] == [d.actions for d in plain.decisions]
                 report["per_seed"].setdefault(tag, {})[name] = m
-                pooled[name].append((i, ticks, m["same_trace_as_no_detection"]))
+                pooled[name].append((i, ticks, m["same_trace_as_no_detection"], own))
                 if name == "residual_threshold" and i == 0:
                     report["thresholds"] = det.thresholds
         for name, rows in pooled.items():
-            m = detection_metrics([i * n + t for i, ticks, _ in rows for t in ticks],
-                                  [(i * n + a, i * n + b) for i, _, _ in rows for a, b in windows],
-                                  len(rows) * n)
+            m = detection_metrics([i * n + t for i, ticks, _, _ in rows for t in ticks],
+                                  [(i * n + a, i * n + b) for i, _, _, _ in rows for a, b in windows],
+                                  len(rows) * n,
+                                  [[i * n + t for t in w] for i, _, _, own in rows for w in own])
             m["same_trace_as_no_detection"] = all(r[2] for r in rows)
             report["detectors"][name] = m  # pooled over eval seeds (ticks concatenated)
         arts["faults.json"] = _dump(out / "faults.json", report)

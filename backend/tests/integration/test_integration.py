@@ -346,3 +346,30 @@ def test_linear_surrogate_responds_to_airflow_and_hvac(trained):
 
     save_model(trained / "rt", lin)
     assert np.array_equal(load_model(trained / "rt").predict(base), lin.predict(base))
+
+
+def test_twin_expects_healthy_pv_so_derate_shows_as_residual():
+    """D11: expected PV comes from the healthy-array model, not the run's derated output."""
+    from energytwin.contracts import load_scenario
+    from energytwin.sim.engine import _expected_from_reference
+
+    sc = load_scenario(FIX / "summer_fault.json")
+    derate = next(f for f in sc.faults if f.kind == "pv_derate")
+    sim = Simulation(sc, 3, "fixed", sensor_noise=None)
+    sim.run()
+    exp = _expected_from_reference(sim)
+    t = derate.start_tick + 1  # PV reading at tick t is the interval t-1
+    assert sim.pv_ac[t - 1] > 0
+    assert exp[t]["pv.power_w"] == pytest.approx(sim.pv_ac[t - 1] / (1 - derate.value), rel=1e-9)
+
+
+def test_dataset_covers_full_base_occupancy(tmp_path):
+    """D12: training occupancy reaches the base schedule's peak (8 in the lounge at lunch), so
+    learned controllers are in domain on the bundled fixtures."""
+    from energytwin.occupants import occupancy_counts
+    from energytwin.sim.dataset import generate_dataset
+
+    generate_dataset([SUMMER], [1, 2, 3], tmp_path)
+    rows = pd.read_csv(tmp_path / "rows.csv")
+    peak = max(max(occupancy_counts(SUMMER, t).values()) for t in range(SUMMER.steps))
+    assert rows.occupancy.max() == peak == 8

@@ -122,6 +122,10 @@ def test_detection_metrics_exact():
     assert m["false_alarms"] == 2 and m["events_detected"] == 2 and m["event_recall"] == 1.0
     assert m["delays_ticks"] == [2, 1] and m["mean_delay_ticks"] == 1.5
     assert detection_metrics([], [(1, 2)], 5)["precision"] is None
+    # per-sensor attribution: the second event's own sensor never alerted, so it is missed (D11)
+    m = detection_metrics([12, 13, 20, 31, 32, 50], [(10, 15), (30, 34)], 60, [[12, 13], []])
+    assert m["events_detected"] == 1 and m["event_recall"] == 0.5 and m["delays_ticks"] == [2]
+    assert m["precision"] == pytest.approx(4 / 6)  # sample-level metrics unchanged
 
 
 def test_sensor_noise_deterministic_and_fault_semantics():
