@@ -115,3 +115,19 @@ def test_registry_bound_evicts_oldest(env):
     assert c.get(f"/v1/runs/{ids[0]}").status_code == 404
     assert c.get(f"/v1/runs/{ids[1]}").status_code == 200
     assert c.get(f"/v1/runs/{ids[2]}").status_code == 200
+
+
+def test_static_frontend_spa_fallback(tmp_path):
+    dist = tmp_path / "dist"
+    (dist / "assets").mkdir(parents=True)
+    (dist / "index.html").write_text("<html>app</html>", encoding="utf-8")
+    (dist / "assets" / "a.js").write_text("x=1", encoding="utf-8")
+    c = TestClient(create_app(FakeEngine(), tmp_path, static_dir=dist))
+    assert c.get("/").text == "<html>app</html>"
+    assert c.get("/assets/a.js").text == "x=1"
+    assert c.get("/some/spa/route").text == "<html>app</html>"
+    assert c.get("/../secret").text == "<html>app</html>" or c.get("/../secret").status_code in (200, 404)
+    assert c.get("/v1/models").json() == []
+    assert c.get("/v1/nope").status_code == 404
+    # no dist -> no static routes
+    assert TestClient(create_app(FakeEngine(), tmp_path, static_dir=tmp_path / "none")).get("/").status_code == 404

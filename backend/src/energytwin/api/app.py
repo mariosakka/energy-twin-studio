@@ -10,7 +10,7 @@ from typing import Any
 
 from fastapi import FastAPI, Request, Response
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, ConfigDict, Field
 
 from energytwin.contracts import (
@@ -60,7 +60,7 @@ def _json(status: int, err: ApiError) -> JSONResponse:
 
 
 def create_app(engine: Engine, runs_root: Path, max_runs: int = 16,
-               max_history: int = 35040) -> FastAPI:
+               max_history: int = 35040, static_dir: Path | None = None) -> FastAPI:
     """Registry policy: when full, the oldest run is evicted (documented, never an error)."""
     app = FastAPI(title="EnergyTwin Studio")
     runs: OrderedDict[str, Simulator] = OrderedDict()
@@ -175,5 +175,18 @@ def create_app(engine: Engine, runs_root: Path, max_runs: int = 16,
             get_run(run_id)
             del runs[run_id]
         return Response(status_code=204)
+
+    # Built frontend at / with SPA fallback; registered last so /v1 routes win. Only files under
+    # static_dir are served (resolved path must stay inside it).
+    root = Path(static_dir).resolve() if static_dir else None
+    if root and (root / "index.html").is_file():
+        app.state.static_dir = root
+
+        @app.get("/{path:path}", include_in_schema=False)
+        def spa(path: str) -> FileResponse:
+            if path.startswith("v1/"):
+                raise MissingArtifactError(f"unknown route /{path}")
+            f = (root / path).resolve()
+            return FileResponse(f if f.is_file() and f.is_relative_to(root) else root / "index.html")
 
     return app

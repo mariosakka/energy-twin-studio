@@ -197,7 +197,7 @@ def test_stepping_past_end_raises():
 
 
 def test_live_fault_only_affects_future(tmp_path):
-    s = Simulation(SUMMER, 1, "fixed")
+    s = Simulation(SUMMER, 1, "fixed", sensor_noise=None)  # exact offset check
     s.run(10)
     before = s.history()[-1].model_dump()
     s.inject_fault(Fault(kind="offset", sensor_id="office.temperature_c", start_tick=10,
@@ -265,6 +265,9 @@ def test_compare_and_faults_engine(trained, tmp_path):
     f = ENG.faults(load_scenario(FIX / "summer_fault.json"), 1, tmp_path / "f")
     assert all(d["same_trace_as_no_detection"] for d in f.summary["detectors"].values())
     assert f.summary["detectors"]["residual_threshold"]["event_recall"] == 1.0
+    f2 = ENG.faults(load_scenario(FIX / "summer_fault.json"), 1, tmp_path / "f2", [2, 3])
+    assert f2.summary["eval_seeds"] == [2, 3]
+    assert all(d["same_trace_as_no_detection"] for d in f2.summary["detectors"].values())
 
 
 # ---------------- API / CLI ----------------
@@ -299,3 +302,47 @@ def test_cli_smoke(tmp_path):
         out = r.invoke(cli_app, args)
         assert out.exit_code == 0, out.stdout
         assert json.loads(out.stdout)["ok"] is True
+
+
+# ---------------- D3 / D8: surrogate physics response, dataset RH coverage ----------------
+def test_dataset_outdoor_rh_spans_range_and_is_deterministic(trained, tmp_path):
+    rows = load_dataset(trained / "data").rows
+    assert rows["outdoor_rh_pct"].max() - rows["outdoor_rh_pct"].min() >= 40.0
+    assert rows["outdoor_rh_pct"].between(5, 100).all()
+    ENG.dataset([SUMMER, WINTER], [1, 2, 3], tmp_path / "again")
+    assert load_dataset(tmp_path / "again").manifest["data_hash"] == load_dataset(
+        trained / "data").manifest["data_hash"]
+
+
+def test_linear_surrogate_responds_to_airflow_and_hvac(trained):
+    import numpy as np
+    from sklearn.linear_model import LinearRegression
+
+    from energytwin.contracts import FEATURE_COLUMNS, TARGET
+    from energytwin.ml import fit, load_model, save_model
+
+    ds, sp = load_dataset(trained / "data"), SplitManifest.load(trained / "data" / "split.json")
+    lin, _ = fit(ds, sp, "linear", 0)
+    test = split_frame(ds.rows, sp, "test")
+    base = test[list(FEATURE_COLUMNS)].head(200).copy()
+    base["airflow_m3_s"] = 0.0
+
+    def dT(col, val, outdoor_offset):
+        r = base.copy()
+        r["outdoor_temperature_c"] = r["temperature_c"] + outdoor_offset
+        r[col] = val
+        return float((lin.predict(r) - r["temperature_c"].to_numpy()).mean())
+
+    hot = dT("airflow_m3_s", 0.2, 10) - dT("airflow_m3_s", 0.0, 10)
+    cold = dT("airflow_m3_s", 0.2, -10) - dT("airflow_m3_s", 0.0, -10)
+    assert hot > 0.01 and cold < -0.01
+    assert dT("hvac_thermal_w", 3000.0, 0) - dT("hvac_thermal_w", 0.0, 0) > 0.1
+
+    # beats an unscaled plain LinearRegression on the same train data
+    tr = split_frame(ds.rows, sp, "train")
+    plain = LinearRegression().fit(tr[list(FEATURE_COLUMNS)].to_numpy(), tr[TARGET].to_numpy())
+    mae = lambda p: float(np.abs(p - tr[TARGET].to_numpy()).mean())  # noqa: E731
+    assert mae(lin.predict(tr[list(FEATURE_COLUMNS)])) < mae(plain.predict(tr[list(FEATURE_COLUMNS)].to_numpy()))
+
+    save_model(trained / "rt", lin)
+    assert np.array_equal(load_model(trained / "rt").predict(base), lin.predict(base))

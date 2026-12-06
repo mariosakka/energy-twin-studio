@@ -102,25 +102,31 @@ class PredictiveController:
     def _forecast(self, obs: Observation, forecast: Forecast, scenario: Scenario) -> Forecast:
         return forecast
 
+    def _opt_kw(self, obs: Observation) -> dict:
+        # schedule-aware controllers (physics/linear/rf/mlp) pre-condition before known arrivals
+        return {"precondition": True}
+
     def decide(self, observation: Observation, forecast: Forecast, scenario: Scenario) -> Decision:
         obs, held = self._hold.complete(observation, scenario)
         fc = self._forecast(obs, forecast, scenario)
         try:
             d = optimize(self.id, obs, fc, scenario, self.predictor, self.air, self.comfort,
-                         self.reason)
+                         self.reason, **self._opt_kw(obs))
         except IncompatibleModelError as e:
             if self.fallback_predictor is None:
                 raise
             log.warning("%s: predictor unusable (%s); using fallback predictor", self.id, e.message)
             d = optimize(self.id, obs, fc, scenario, self.fallback_predictor, self.air,
-                         self.comfort, self.reason)
+                         self.comfort, self.reason, **self._opt_kw(obs))
             d = replace(d, fallback=f"fallback_predictor: {e.message}")
         return _with_dropout(d, held)
 
 
 class PmvReactiveController(PredictiveController):
-    """'One-step adaptive': same optimizer, physics predictor, but weather and occupancy are
-    persistence of the current tick (no forecast)."""
+    """'One-step adaptive' (ADR-012, ADR-020): same optimizer and physics predictor, but no
+    schedule knowledge for the coming interval. Occupancy is what a presence sensor reports now,
+    i.e. the realised schedule of the previous interval (tick - 1; nobody at tick 0); weather is
+    the persistence forecast the simulator hands every controller. No pre-conditioning."""
 
     reason = "one-step adaptive"
 
@@ -128,11 +134,11 @@ class PmvReactiveController(PredictiveController):
         super().__init__("pmv", predictor, air, comfort, fallback_predictor)
 
     def _forecast(self, obs: Observation, forecast: Forecast, scenario: Scenario) -> Forecast:
-        # ADR-012: weather comes from the forecast the simulator hands every controller (never
-        # scenario.weather[obs.tick], which is interval-t truth); occupancy is the current schedule.
-        occ = {z: len(present_profiles(scenario, z, obs.tick)) for z in scenario.zone_ids}
-        return Forecast(forecast.weather, occ, f"{forecast.source}+current_occupancy")
+        occ = {z: len(present_profiles(scenario, z, obs.tick - 1)) for z in scenario.zone_ids}
+        return Forecast(forecast.weather, occ, f"{forecast.source}+sensed_previous_occupancy")
 
+    def _opt_kw(self, obs: Observation) -> dict:
+        return {"occupancy_tick": obs.tick - 1, "precondition": False}
 
 
 def make_controller(controller_id: str, predictor: TemperaturePredictor | None = None,

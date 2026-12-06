@@ -22,6 +22,7 @@ from energytwin.contracts import (
 )
 from energytwin.contracts.constants import DT_S
 from energytwin.faults import (
+    DEFAULT_NOISE,
     IsolationForestDetector,
     ResidualThresholdDetector,
     detection_metrics,
@@ -48,8 +49,9 @@ def _dump(path: Path, obj) -> str:
 
 
 def _expected_from_reference(ref: Simulation) -> list[dict[str, float]]:
-    """Per-tick expected sensor values from the healthy reference's TRUE states: one-step physics
-    prediction from state t-1 and the reference's applied actions (tick 0: initial truth)."""
+    """Digital-twin expectation for THIS run (ADR-021): one-step physics prediction from the run's
+    own true state t-1, its applied actions, weather and schedule (tick 0: initial truth). The twin
+    equals the plant (perfect-model assumption), so the residual is sensor noise plus fault."""
     from energytwin.contracts import zone_feature_row
     from energytwin.occupants import occupancy_counts
 
@@ -94,8 +96,10 @@ class SimEngine:
     def __init__(self, forecast_mode: str = "persistence", fallback_to_physics: bool = False):
         self.forecast_mode, self.fallback = forecast_mode, fallback_to_physics
 
-    def _sim(self, scenario, seed, controller, model_dir=None, **kw) -> Simulation:
-        return Simulation(scenario, seed, controller, model_dir, forecast_mode=self.forecast_mode,
+    def _sim(self, scenario, seed, controller, model_dir=None, forecast_mode=None,
+             **kw) -> Simulation:
+        return Simulation(scenario, seed, controller, model_dir,
+                          forecast_mode=forecast_mode or self.forecast_mode,
                           fallback_to_physics=self.fallback, **kw)
 
     # ---- Engine ----
@@ -103,8 +107,9 @@ class SimEngine:
                          model_dir: Path | None = None) -> Simulator:
         return self._sim(scenario, seed, controller, model_dir)
 
-    def simulate(self, scenario, controller, seed, out, model_dir=None) -> OperationResult:
-        sim = self._sim(scenario, seed, controller, model_dir)
+    def simulate(self, scenario, controller, seed, out, model_dir=None,
+                 forecast_mode=None) -> OperationResult:
+        sim = self._sim(scenario, seed, controller, model_dir, forecast_mode)
         t0 = time.perf_counter()
         sim.run()
         rt = time.perf_counter() - t0
@@ -112,7 +117,7 @@ class SimEngine:
         return OperationResult(arts, {**sim.summary().model_dump(), "run_id": sim.run_id,
                                       "controller": controller, "seed": seed,
                                       "steps": scenario.steps, "runtime_s": rt,
-                                      "forecast_mode": self.forecast_mode,
+                                      "forecast_mode": sim.forecast_mode,
                                       "fallback_ticks": sim.fallback_ticks})
 
     def dataset(self, scenarios, seeds, out) -> OperationResult:
@@ -196,7 +201,9 @@ class SimEngine:
                 summ[k] = r
         return OperationResult(arts, {"n_test_rows": len(test), "models": summ})
 
-    def compare(self, scenario, controllers, seeds, out, models_dir=None) -> OperationResult:
+    def compare(self, scenario, controllers, seeds, out, models_dir=None,
+                forecast_mode=None) -> OperationResult:
+        fm = forecast_mode or self.forecast_mode
         bad = [c for c in controllers if c not in CONTROLLER_IDS]
         if bad or not controllers or not seeds:
             raise InvalidInputError("need valid controllers and at least one seed",
@@ -207,14 +214,14 @@ class SimEngine:
         for seed in seeds:
             sc = vary_scenario(scenario, seed)  # identical member for every controller
             for c in controllers:
-                sim = self._sim(sc, seed, c, models_dir)
+                sim = self._sim(sc, seed, c, models_dir, fm)
                 t0 = time.perf_counter()
                 sim.run()
                 rt = time.perf_counter() - t0
                 write_run(sim, out / c / f"seed-{seed}", rt)
                 rows.append({"controller": c, "seed": seed, **sim.summary().model_dump(),
                              "runtime_s": rt, "fallback_ticks": sim.fallback_ticks,
-                             "forecast_mode": self.forecast_mode})
+                             "forecast_mode": fm})
         df = pd.DataFrame(rows)
         if "fixed" in controllers:
             base = df[df.controller == "fixed"].set_index("seed")
@@ -237,60 +244,108 @@ class SimEngine:
                         "comfort_violation_person_hours", "co2_violation_person_hours",
                         "runtime_s", "d_total_load_kwh_vs_fixed",
                         "d_comfort_violation_person_hours_vs_fixed")} for c in controllers}
-        _dump(out / "compare_summary.json", {"seeds": list(seeds), "forecast_mode": self.forecast_mode,
+        _dump(out / "compare_summary.json", {"seeds": list(seeds), "forecast_mode": fm,
                                               "scenario": scenario.id, "stats": summ})
         return OperationResult({"compare.csv": str(out / "compare.csv"),
                                 "compare_stats.csv": str(out / "compare_stats.csv"),
                                 "compare_summary.json": str(out / "compare_summary.json")},
                                {"scenario": scenario.id, "seeds": list(seeds),
-                                "forecast_mode": self.forecast_mode, "stats": summ,
+                                "forecast_mode": fm, "stats": summ,
                                 "fallback_ticks": {c: int(df[df.controller == c].fallback_ticks.sum())
                                                    for c in controllers}})
 
-    def faults(self, scenario, seed, out) -> OperationResult:
-        """Fixed-thermostat run with the scenario's faults. Detectors are fit on a healthy run of
-        the same scenario (faults stripped); expected values come from that run's true state
-        (one-step physics prediction). Detection never changes actions (P0), so the identical
-        fault trace is run with and without detectors and compared."""
+    def faults(self, scenario, seed, out, seeds=None) -> OperationResult:
+        """Fixed-thermostat run with the scenario's faults, evaluated on `seeds` (default [seed]).
+        Detectors are fit on healthy runs (faults stripped) of seeds disjoint from the evaluation
+        seeds; hyperparameters are chosen on a separate healthy validation run (ADR-021).
+        Expected values = digital-twin prediction driven by the evaluated run's own actions.
+        Detection never changes actions (P0), so each fault trace is also run without detectors
+        and compared."""
+        seeds = list(seeds) if seeds else [seed]
         out = Path(out)
         out.mkdir(parents=True, exist_ok=True)
         healthy_sc = scenario.model_copy(update={"faults": ()})
-        ref = self._sim(healthy_sc, seed, "fixed")
-        ref.run()
-        expected = _expected_from_reference(ref)
         cols = [f"{z}.{c}" for z in scenario.zone_ids for c in ("temperature_c", "co2_ppm")] + [PV_SENSOR_ID]
-        fit_df = pd.DataFrame([{c: r[c] for c in cols} for r in
-                               (residuals(o, {c: expected[i][c] for c in cols})
-                                for i, o in enumerate(ref.observations))])
-        windows = [(f.start_tick, f.start_tick + f.duration_ticks) for f in scenario.faults]
-        plain = self._sim(scenario, seed, "fixed")
-        plain.run()
-        write_run(plain, out / "faulty_no_detection")
-        arts = {"faulty_no_detection": str(out / "faulty_no_detection")}
-        report = {"faults": [f.model_dump() for f in scenario.faults], "detectors": {},
-                  "healthy_residual_rows": len(fit_df), "synthetic": True,
-                  "impact_of_faults_vs_healthy": {
-                      k: v - getattr(ref.summary(), k) if isinstance(v, float) else None
-                      for k, v in plain.summary().model_dump().items()}}
-        for name, det in (("residual_threshold", ResidualThresholdDetector(99.0)),
-                          ("isolation_forest", IsolationForestDetector(0.01, seed))):
-            det.fit(fit_df)
-            sim = self._sim(scenario, seed, "fixed", detector=det, expected=expected)
+
+        def frame(sim: Simulation) -> pd.DataFrame:
+            exp = _expected_from_reference(sim)
+            return pd.DataFrame([{c: r[c] for c in cols} for r in
+                                 (residuals(o, {c: exp[i][c] for c in cols})
+                                  for i, o in enumerate(sim.observations))])
+
+        def healthy(s: int) -> Simulation:
+            sim = self._sim(healthy_sc, s, "fixed")
             sim.run()
-            write_run(sim, out / name)
-            arts[name] = str(out / name)
-            ticks = sorted({a.tick for a in sim.alerts})
-            m = detection_metrics(ticks, windows, scenario.steps + 1)
-            m["alert_ticks"] = ticks
-            m["alerts_total"] = len(sim.alerts)
-            m["same_trace_as_no_detection"] = sim.summary() == plain.summary() and \
-                [d.actions for d in sim.decisions] == [d.actions for d in plain.decisions]
-            report["detectors"][name] = m
-            if name == "residual_threshold":
-                report["thresholds"] = det.thresholds
+            return sim
+
+        used = set(seeds)
+        free = (s for s in range(10_000, 10_100) if s not in used)
+        fit_seeds, val_seed = [next(free) for _ in range(3)], next(free)
+        fit_df = pd.concat([frame(healthy(s)) for s in fit_seeds], ignore_index=True)
+        val_sim = healthy(val_seed)
+        val_df, val_exp = frame(val_sim), _expected_from_reference(val_sim)
+
+        def val_false_alarm_rate(det) -> float:
+            det.fit(fit_df)
+            return len({a.tick for o in val_sim.observations for a in det.detect(o, val_exp[o.tick])}
+                       ) / len(val_sim.observations)
+
+        # most sensitive setting whose validation false-alarm rate (ticks) is <= 2 %; else most conservative
+        target, tuned = 0.02, {}
+        for name, grid, make in (
+                ("residual_threshold", (95.0, 97.5, 99.0, 99.5, 99.9), ResidualThresholdDetector),
+                ("isolation_forest", (0.05, 0.02, 0.01, 0.005, 0.001),
+                 lambda v: IsolationForestDetector(v, 0))):
+            rates = {v: val_false_alarm_rate(make(v)) for v in grid}
+            ok = [v for v in grid if rates[v] <= target]
+            tuned[name] = {"grid": {str(v): r for v, r in rates.items()},
+                           "chosen": ok[0] if ok else grid[-1], "make": make}
+        windows = [(f.start_tick, f.start_tick + f.duration_ticks) for f in scenario.faults]
+        n = scenario.steps + 1
+        report = {"faults": [f.model_dump() for f in scenario.faults], "synthetic": True,
+                  "sensor_noise": dict(DEFAULT_NOISE), "twin": "perfect model (ADR-021)",
+                  "eval_seeds": seeds, "fit_seeds": fit_seeds, "validation_seed": val_seed,
+                  "healthy_residual_rows": len(fit_df), "validation_rows": len(val_df),
+                  "tuning": {k: {x: v[x] for x in ("grid", "chosen")} for k, v in tuned.items()},
+                  "detectors": {}, "per_seed": {}, "impact_of_faults_vs_healthy": {}}
+        arts, pooled = {}, {k: [] for k in tuned}
+        for i, sd in enumerate(seeds):
+            ref = healthy(sd)
+            plain = self._sim(scenario, sd, "fixed")
+            plain.run()
+            expected = _expected_from_reference(plain)
+            tag = f"seed-{sd}"
+            write_run(plain, out / tag / "faulty_no_detection")
+            arts[f"{tag}/faulty_no_detection"] = str(out / tag / "faulty_no_detection")
+            report["impact_of_faults_vs_healthy"][tag] = {
+                k: v - getattr(ref.summary(), k) if isinstance(v, float) else None
+                for k, v in plain.summary().model_dump().items()}
+            for name, t in tuned.items():
+                det = t["make"](t["chosen"])
+                det.fit(fit_df)
+                sim = self._sim(scenario, sd, "fixed", detector=det, expected=expected)
+                sim.run()
+                write_run(sim, out / tag / name)
+                arts[f"{tag}/{name}"] = str(out / tag / name)
+                ticks = sorted({a.tick for a in sim.alerts})
+                m = detection_metrics(ticks, windows, n)
+                m["alert_ticks"], m["alerts_total"] = ticks, len(sim.alerts)
+                m["same_trace_as_no_detection"] = sim.summary() == plain.summary() and \
+                    [d.actions for d in sim.decisions] == [d.actions for d in plain.decisions]
+                report["per_seed"].setdefault(tag, {})[name] = m
+                pooled[name].append((i, ticks, m["same_trace_as_no_detection"]))
+                if name == "residual_threshold" and i == 0:
+                    report["thresholds"] = det.thresholds
+        for name, rows in pooled.items():
+            m = detection_metrics([i * n + t for i, ticks, _ in rows for t in ticks],
+                                  [(i * n + a, i * n + b) for i, _, _ in rows for a, b in windows],
+                                  len(rows) * n)
+            m["same_trace_as_no_detection"] = all(r[2] for r in rows)
+            report["detectors"][name] = m  # pooled over eval seeds (ticks concatenated)
         arts["faults.json"] = _dump(out / "faults.json", report)
         return OperationResult(arts, {
-            "faults": len(scenario.faults),
+            "faults": len(scenario.faults), "eval_seeds": seeds,
+            "tuning": {k: v["chosen"] for k, v in report["tuning"].items()},
             "detectors": {k: {x: v[x] for x in ("precision", "recall", "f1", "event_recall",
                                                 "false_alarms", "mean_delay_ticks",
                                                 "same_trace_as_no_detection")}

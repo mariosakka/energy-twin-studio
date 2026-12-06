@@ -62,7 +62,7 @@ G3: evidence table with actual results: PASS (this file). Screenshots from a run
 | D7 | low | CO2 rule vs 1000 ppm limit | Course rule 15 m3/h/person gives about 1200 ppm rise at the generation of 5e-6 m3/s/person; the fixed baseline (rule only) violates CO2 for 50.8 of 72 person-h. Predictive controllers beat fixed on CO2 partly by exceeding the rule, so CO2 comparison is not like-for-like. | spec/A7 |
 | D8 | low | ML controllers vs outdoor RH | Dataset never varies RH (60 or 80 %); ML controllers raise IncompatibleModelError (OOD gate) on the course humidity table. Behaviour is by design (no fallback unless flagged) but limits use. | A3 |
 | D9 | low | docs | Ventilation rule is from Lecture 3 p7 (1.1 m3/h/m2, 15 m3/h/person), not Lab 9 p13 (which only gives outdoor CO2 400-420 ppm). No wall U-value layer calculator in code (Lab 4; ADR-011 optional); UA is input directly. `peak_kw` is peak grid import after PV, not building load. "Known schedule" given to controllers is the realised schedule including random variations. | A7 docs |
-| D10 | low | `known-issues` | `perfect` forecast not exposed in CLI. | A6 |
+| D10 | low | `known-issues` | `perfect` forecast not exposed in CLI. (fixed: ADR-022 `--forecast-mode`) | A6 |
 
 No energy-ledger, unit, or controller-sees-truth defect found: ledger identities and actuator-derived energy re-derive exactly; controllers read observations, forecast and static config only (the persistence forecast at tick 0 uses weather[0], a negligible exception).
 

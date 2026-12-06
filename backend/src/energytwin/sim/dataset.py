@@ -19,7 +19,7 @@ from energytwin.physics import advance, initial_state, pv_ac_power_w
 
 GENERATOR = ("energytwin.sim.dataset v1: physics rollouts under random held (4-12 tick) "
              "heating/cooling/idle actions and random airflow; per-family seeded schedule "
-             "(vary_scenario), weather offset/scale, UA and C within +-20%, initial temperature")
+             "(vary_scenario), weather offset/scale, outdoor RH profile, UA and C within +-20%, initial temperature")
 
 
 def make_family_member(base: Scenario, seed: int) -> Scenario:
@@ -29,7 +29,11 @@ def make_family_member(base: Scenario, seed: int) -> Scenario:
     t_off, t_scale = rng.uniform(-4.0, 4.0), rng.uniform(0.8, 1.2)
     g_scale = rng.uniform(0.7, 1.3)
     mean_t = float(np.mean([w.temperature_c for w in sc.weather]))
+    # outdoor RH: seeded daily level (30-90 %) with a diurnal swing anti-correlated with T
+    rh_mean, rh_k = rng.uniform(40.0, 80.0), rng.uniform(1.0, 3.0)
+    t_std = float(np.std([w.temperature_c for w in sc.weather])) or 1.0
     weather = tuple(w.model_copy(update={
+        "rh_pct": float(np.clip(rh_mean - rh_k * 10.0 * (w.temperature_c - mean_t) / t_std, 5.0, 100.0)),
         "temperature_c": mean_t + t_scale * (w.temperature_c - mean_t) + t_off,
         "facade_irradiance_w_m2": w.facade_irradiance_w_m2 * g_scale,
         "pv_irradiance_w_m2": w.pv_irradiance_w_m2 * g_scale}) for w in sc.weather)

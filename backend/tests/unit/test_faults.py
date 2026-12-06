@@ -122,3 +122,21 @@ def test_detection_metrics_exact():
     assert m["false_alarms"] == 2 and m["events_detected"] == 2 and m["event_recall"] == 1.0
     assert m["delays_ticks"] == [2, 1] and m["mean_delay_ticks"] == 1.5
     assert detection_metrics([], [(1, 2)], 5)["precision"] is None
+
+
+def test_sensor_noise_deterministic_and_fault_semantics():
+    from energytwin.faults import DEFAULT_NOISE
+    a = observe(STATE, 5, SCN, 1000.0, [], noise=DEFAULT_NOISE, seed=1)
+    b = observe(STATE, 5, SCN, 1000.0, [], noise=DEFAULT_NOISE, seed=1)
+    c = observe(STATE, 6, SCN, 1000.0, [], noise=DEFAULT_NOISE, seed=1)
+    assert a == b and a != c and a != observe(STATE, 5, SCN, 1000.0, [], noise=DEFAULT_NOISE, seed=2)
+    assert a.zones["office"].temperature_c != 22.0 and abs(a.zones["office"].temperature_c - 22.0) < 1.0
+    assert abs(a.pv_power_w - 1000.0) < 100.0
+    assert observe(STATE, 5, SCN, 0.0, [], noise=DEFAULT_NOISE, seed=1).pv_power_w == 0.0
+    # stuck = exact value, dropout = None, offset = noisy truth + offset
+    assert observe(STATE, 5, SCN, 1.0, [f("stuck", value=19.0)], noise=DEFAULT_NOISE,
+                   seed=1).zones["office"].temperature_c == 19.0
+    assert observe(STATE, 5, SCN, 1.0, [f("dropout")], noise=DEFAULT_NOISE,
+                   seed=1).zones["office"].temperature_c is None
+    off = observe(STATE, 5, SCN, 1.0, [f("offset")], noise=DEFAULT_NOISE, seed=1)
+    assert off.zones["office"].temperature_c == pytest.approx(a.zones["office"].temperature_c + 3.0)

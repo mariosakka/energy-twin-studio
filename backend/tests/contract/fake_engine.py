@@ -70,6 +70,7 @@ class FakeSimulator:
 
 class FakeEngine:
     """check() reports violations when the run dir name contains 'bad'."""
+    last: dict = {}  # last forecast_mode / seeds received per command (CLI plumbing tests)
 
     def __init__(self, models: list[ModelMetadata] | None = None) -> None:
         self.models = models or []
@@ -86,8 +87,11 @@ class FakeEngine:
         (out / name).write_text("{}", encoding="utf-8")
         return OperationResult({name: str(out / name)}, summary)
 
-    def simulate(self, scenario, controller, seed, out, model_dir=None):
-        return self._write(out, "summary.json", {"controller": controller, "seed": seed})
+    def simulate(self, scenario, controller, seed, out, model_dir=None,
+                 forecast_mode="persistence"):
+        FakeEngine.last["simulate"] = forecast_mode
+        return self._write(out, "summary.json", {"controller": controller, "seed": seed,
+                                                 "forecast_mode": forecast_mode})
 
     def dataset(self, scenarios: Sequence[Scenario], seeds, out):
         return self._write(out, "dataset.json", {"scenarios": len(scenarios), "seeds": list(seeds)})
@@ -98,12 +102,16 @@ class FakeEngine:
     def evaluate(self, models_dir, dataset_dir, out):
         return self._write(out, "eval.json", {})
 
-    def compare(self, scenario, controllers, seeds, out, models_dir=None):
+    def compare(self, scenario, controllers, seeds, out, models_dir=None,
+                forecast_mode="persistence"):
+        FakeEngine.last["compare"] = forecast_mode
         return self._write(out, "compare.json", {"controllers": list(controllers),
-                                                 "seeds": list(seeds)})
+                                                 "seeds": list(seeds),
+                                                 "forecast_mode": forecast_mode})
 
-    def faults(self, scenario, seed, out):
-        return self._write(out, "faults.json", {"seed": seed})
+    def faults(self, scenario, seed, out, seeds=None):
+        FakeEngine.last["faults"] = list(seeds or [seed])
+        return self._write(out, "faults.json", {"seed": seed, "seeds": list(seeds or [seed])})
 
     def check(self, run_dir):
         from energytwin.contracts import InvariantError, MissingArtifactError

@@ -40,6 +40,10 @@ from energytwin.contracts.constants import (
 )
 
 _EPS = 1e-9
+# ADR-020 (illustrative assumption): vacant-zone setback band on T_next and pre-conditioning horizon.
+SETBACK_MIN_WINTER_C = 16.0
+SETBACK_MAX_SUMMER_C = 28.0
+PRECONDITION_TICKS = 4
 
 
 @dataclass(frozen=True)
@@ -75,8 +79,14 @@ def electricity_kwh(hvac_w: float, airflow: float) -> float:
 
 def optimize(controller_id: str, obs: Observation, forecast: Forecast, scenario: Scenario,
              predictor: TemperaturePredictor, air: AirPredictor, comfort: ComfortEvaluator,
-             reason_prefix: str = "one-step predictive optimization") -> Decision:
-    """obs must be complete (no None). Raises IncompatibleModelError if predictor flags rows."""
+             reason_prefix: str = "one-step predictive optimization", *,
+             occupancy_tick: int | None = None, precondition: bool = False) -> Decision:
+    """obs must be complete (no None). Raises IncompatibleModelError if predictor flags rows.
+
+    occupancy_tick: tick whose schedule gives the occupant profiles (default obs.tick; pmv passes
+    obs.tick - 1 = sensed presence). precondition: a zone vacant now with occupants scheduled in
+    the next PRECONDITION_TICKS ticks is held to their PMV band (static schedule only)."""
+    occ_tick = obs.tick if occupancy_tick is None else occupancy_tick
     temps = {z: v.temperature_c for z, v in obs.zones.items()}
     actions: dict[str, ZoneAction] = {}
     predicted: dict[str, float] = {}
@@ -98,13 +108,25 @@ def optimize(controller_id: str, obs: Observation, forecast: Forecast, scenario:
         if flagged is not None and np.any(flagged(rows)):
             raise IncompatibleModelError(f"out-of-domain candidates in zone {zid}")
         t_next = np.asarray(predictor.predict(rows), dtype=float)
-        profiles = present_profiles(scenario, zid, obs.tick) if occ > 0 else []
+        profiles = present_profiles(scenario, zid, occ_tick) if occ > 0 else []
+        mode = "occupied" if occ > 0 else "setback"
+        if occ == 0 and precondition:
+            for k in range(1, PRECONDITION_TICKS + 1):
+                profiles = present_profiles(scenario, zid, obs.tick + k)
+                if profiles:
+                    mode = f"preconditioning (arrival in {k} ticks)"
+                    break
         scored = []
         for c, t in zip(cands, t_next, strict=False):
             rh, co2 = air.next_air(z, float(t), o.rh_pct, o.co2_ppm, occ, c.airflow,
                                    forecast.weather, DT_S)
             viol, pmvs = 0.0, []
-            if occ > 0:
+            if occ == 0 and not profiles:  # setback band as a feasibility constraint
+                if scenario.season == "winter":
+                    viol += max(0.0, SETBACK_MIN_WINTER_C - float(t)) / SETBACK_MIN_WINTER_C
+                else:
+                    viol += max(0.0, float(t) - SETBACK_MAX_SUMMER_C) / SETBACK_MAX_SUMMER_C
+            if occ > 0 or profiles:
                 for p in profiles:
                     r = comfort.evaluate(ComfortInputs(float(t), float(t) + z.radiant_offset_c,
                                                        rh, AIR_VELOCITY_M_S), p.clo, p.met)
@@ -117,9 +139,10 @@ def optimize(controller_id: str, obs: Observation, forecast: Forecast, scenario:
                         viol += 5.0 + abs(float(t) - FIXED_SETPOINT_C[scenario.season]) / 10.0
                     else:
                         viol += max(0.0, PMV_BAND[0] - r.pmv, r.pmv - PMV_BAND[1]) / PMV_BAND[1]
-                viol += max(0.0, co2 - CO2_LIMIT_PPM) / CO2_LIMIT_PPM
-                if c.airflow < required - _EPS:
-                    viol += (required - c.airflow) / required
+                if occ > 0:
+                    viol += max(0.0, co2 - CO2_LIMIT_PPM) / CO2_LIMIT_PPM
+                    if c.airflow < required - _EPS:
+                        viol += (required - c.airflow) / required
             scored.append((viol > _EPS, viol, electricity_kwh(c.hvac_w, c.airflow), c.index,
                            c, float(t), co2, pmvs))
         feasible_set = [s for s in scored if not s[0]]
@@ -133,7 +156,7 @@ def optimize(controller_id: str, obs: Observation, forecast: Forecast, scenario:
         diag[zid] = {"candidate_index": c.index, "feasible": feasible, "violation": best[1],
                      "predicted_pmv": best[7], "predicted_co2_ppm": best[6],
                      "energy_kwh": best[2], "min_airflow_m3_s": required,
-                     "n_candidates": len(cands)}
+                     "n_candidates": len(cands), "mode": mode}
     bad = [z for z, d in diag.items() if not d["feasible"]]
     reason = (f"{reason_prefix}: least-energy feasible candidate" if all_feasible else
               f"{reason_prefix}: INFEASIBLE in {bad}; minimized normalized violation")

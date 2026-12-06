@@ -96,8 +96,15 @@ def test_comfort_and_co2_metrics_rederived(runs, name):
         z[z.occupancy > 0].sort_values(["tick", "zone_id"]).occupancy.to_numpy().tolist()
 
 
-def test_invalid_pmv_never_counted_comfortable_in_summer(runs):
-    """The summer fixture produces invalid PMV (humid): make sure the case is actually exercised."""
-    _, summ, _, _, _ = load(runs["summer_fixed"])
+def test_invalid_pmv_never_counted_comfortable_in_summer(scenarios, tmp_path):
+    """A hot, humid variant (old summer fixture: 32 C, 60 % RH outdoors) drives indoor vapour
+    pressure out of the ISO 7730 domain; invalid PMV must never count as comfortable."""
+    from energytwin.sim.engine import SimEngine
+
+    sc = scenarios["summer"]
+    humid = sc.model_copy(update={"weather": tuple(w.model_copy(update={"temperature_c": 32.0, "rh_pct": 60.0})
+                                                   for w in sc.weather)})
+    SimEngine().simulate(humid, "fixed", 301, tmp_path / "humid")
+    _, summ, _, _, _ = load(tmp_path / "humid")
     assert summ["invalid_comfort_person_hours"] > 0
     assert summ["comfort_fraction"] <= 1 - summ["invalid_comfort_person_hours"] / summ["occupied_person_hours"] + 1e-12

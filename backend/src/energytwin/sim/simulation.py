@@ -39,7 +39,7 @@ from energytwin.contracts.snapshot import (
     ZoneSnapshot,
 )
 from energytwin.control import FixedThermostat, make_controller
-from energytwin.faults import observe, pv_derate_fraction
+from energytwin.faults import DEFAULT_NOISE, observe, pv_derate_fraction
 from energytwin.occupants import (
     PmvComfortEvaluator,
     at_tick,
@@ -113,11 +113,13 @@ class Simulation:
     def __init__(self, scenario: Scenario, seed: int, controller_id: str,
                  models_dir: Path | None = None, run_id: str | None = None,
                  forecast_mode: str = "persistence", fallback_to_physics: bool = False,
-                 detector=None, expected: Sequence[dict[str, float]] | None = None):
+                 detector=None, expected: Sequence[dict[str, float]] | None = None,
+                 sensor_noise: dict[str, float] | None = DEFAULT_NOISE):
         if forecast_mode not in FORECAST_MODES:
             raise InvalidInputError(f"forecast_mode must be one of {FORECAST_MODES}")
         self.scenario, self.seed, self.controller_id = scenario, seed, controller_id
         self.forecast_mode, self.detector, self.expected = forecast_mode, detector, expected
+        self.sensor_noise = sensor_noise  # None/{} = noiseless observations (exact-value tests)
         self.run_id = run_id or f"run-{uuid.uuid4().hex[:10]}"
         self._factory, self.model_info = build_controller_factory(
             controller_id, models_dir, fallback_to_physics)
@@ -136,7 +138,8 @@ class Simulation:
     def _observe(self) -> Observation:
         prev = self.states[-2] if len(self.states) > 1 else None
         pv = self.pv_ac[-1] if self.pv_ac else 0.0
-        return observe(self.states[-1], self.tick, self.scenario, pv, self._faults, prev)
+        return observe(self.states[-1], self.tick, self.scenario, pv, self._faults, prev,
+                       self.sensor_noise, self.seed)
 
     def _alerts(self, obs: Observation) -> list[Alert]:
         if self.detector is None or self.expected is None:

@@ -16,7 +16,10 @@ import typer
 
 from energytwin.api import engine as engine_mod
 from energytwin.api.errors import to_error
-from energytwin.contracts import CliResult, OperationResult, load_scenario
+from energytwin.contracts import CliResult, InvalidInputError, OperationResult, load_scenario
+
+# package path -> repo root (editable install): backend/src/energytwin/cli/ -> ../../../../frontend/dist
+DEFAULT_DIST = Path(__file__).resolve().parents[4] / "frontend" / "dist"
 
 app = typer.Typer(help="EnergyTwin Studio CLI", add_completion=False)
 
@@ -32,6 +35,12 @@ def _ints(text: str) -> list[int]:
 
 def _names(text: str) -> list[str]:
     return [x.strip() for x in text.split(",") if x.strip()]
+
+
+def _forecast(mode: str) -> str:
+    if mode not in ("persistence", "perfect"):
+        raise InvalidInputError(f"forecast mode must be persistence|perfect, got {mode!r}")
+    return mode
 
 
 def _emit(command: str, fn: Callable[[], OperationResult]) -> None:
@@ -68,10 +77,12 @@ def simulate(scenario: Path = typer.Option(..., "--scenario"),
              controller: str = typer.Option("fixed", "--controller"),
              seed: int = typer.Option(42, "--seed"), out: Path = typer.Option(..., "--out"),
              models: Path | None = typer.Option(None, "--models"),
+             forecast_mode: str = typer.Option("persistence", "--forecast-mode",
+                                               help="persistence|perfect"),
              json_: bool = JsonFlag) -> None:
     """Run one scenario and write run artifacts."""
     _emit("simulate", lambda: engine_mod.get_engine().simulate(
-        load_scenario(scenario), controller, seed, out, models))
+        load_scenario(scenario), controller, seed, out, models, _forecast(forecast_mode)))
 
 
 @app.command()
@@ -104,18 +115,23 @@ def compare(scenario: Path = typer.Option(..., "--scenario"),
             controllers: str = typer.Option(..., "--controllers"),
             seeds: str = typer.Option(..., "--seeds"), out: Path = typer.Option(..., "--out"),
             models: Path | None = typer.Option(None, "--models"),
+            forecast_mode: str = typer.Option("persistence", "--forecast-mode",
+                                              help="persistence|perfect"),
             json_: bool = JsonFlag) -> None:
     """Compare controllers over seeds."""
     _emit("compare", lambda: engine_mod.get_engine().compare(
-        load_scenario(scenario), _names(controllers), _ints(seeds), out, models))
+        load_scenario(scenario), _names(controllers), _ints(seeds), out, models,
+        _forecast(forecast_mode)))
 
 
 @app.command()
 def faults(scenario: Path = typer.Option(..., "--scenario"),
            seed: int = typer.Option(42, "--seed"), out: Path = typer.Option(..., "--out"),
+           seeds: str | None = typer.Option(None, "--seeds", help="evaluation seeds, e.g. 42,43,44"),
            json_: bool = JsonFlag) -> None:
     """Run the fault-detection experiment."""
-    _emit("faults", lambda: engine_mod.get_engine().faults(load_scenario(scenario), seed, out))
+    _emit("faults", lambda: engine_mod.get_engine().faults(
+        load_scenario(scenario), seed, out, _ints(seeds) if seeds else None))
 
 
 @app.command()
@@ -127,15 +143,19 @@ def check(run: Path = typer.Option(..., "--run"), json_: bool = JsonFlag) -> Non
 @app.command()
 def serve(host: str = typer.Option("127.0.0.1", "--host"),
           port: int = typer.Option(8000, "--port"),
-          runs_root: Path = typer.Option(Path("runs"), "--runs-root")) -> None:
-    """Serve the API (localhost by default)."""
+          runs_root: Path = typer.Option(Path("runs"), "--runs-root"),
+          static_dir: Path | None = typer.Option(None, "--static-dir",
+                                                 help="built frontend (default frontend/dist)")) -> None:
+    """Serve the API and, if built, the frontend at / (localhost by default)."""
     def run() -> OperationResult:
         import uvicorn
 
         from energytwin.api import create_app
-        application = create_app(engine_mod.get_engine(), runs_root)
-        print(CliResult(ok=True, command="serve", summary={"host": host, "port": port})
-              .model_dump_json(), flush=True)
+        application = create_app(engine_mod.get_engine(), runs_root, static_dir=static_dir or DEFAULT_DIST)
+        summary: dict = {"host": host, "port": port, "url": f"http://{host}:{port}/"}
+        if not getattr(application.state, "static_dir", None):
+            summary["hint"] = "frontend not built: run `npm --prefix frontend run build`"
+        print(CliResult(ok=True, command="serve", summary=summary).model_dump_json(), flush=True)
         uvicorn.run(application, host=host, port=port)
         return OperationResult({}, {})
     try:

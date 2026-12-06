@@ -105,3 +105,17 @@ def test_serve_binds_localhost(monkeypatch):
     monkeypatch.setattr(uvicorn, "run", lambda a, host, port: seen.update(host=host, port=port))
     code, out = run("serve")
     assert code == 0 and seen == {"host": "127.0.0.1", "port": 8000}
+
+
+def test_forecast_mode_seeds_and_validation(tmp_path):
+    code, out = run("simulate", "--scenario", SUMMER, "--forecast-mode", "perfect",
+                    "--out", str(tmp_path / "a"))
+    assert code == 0 and json.loads((tmp_path / "a" / "summary.json").read_text()) == {}
+    assert FakeEngine.last["simulate"] == "perfect"
+    run("compare", "--scenario", SUMMER, "--controllers", "fixed", "--seeds", "1",
+        "--forecast-mode", "perfect", "--out", str(tmp_path / "c"))
+    assert FakeEngine.last["compare"] == "perfect"
+    assert run("simulate", "--scenario", SUMMER, "--forecast-mode", "bogus",
+               "--out", str(tmp_path / "b"))[0] == 2
+    run("faults", "--scenario", SUMMER, "--seeds", "3,4", "--out", str(tmp_path / "f"))
+    assert FakeEngine.last["faults"] == [3, 4]

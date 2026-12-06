@@ -154,4 +154,60 @@ def test_incompatible_without_fallback_raises_with_fallback_logs(bad, caplog):
 def test_pmv_uses_current_conditions_only():
     d = ctl("pmv").decide(obs(WINTER, {"office": 21.5}), fc(WINTER), WINTER)
     assert d.controller == "pmv" and "one-step adaptive" in d.reason
-    assert d.diagnostics["forecast_source"] == "known_schedule+current_occupancy"
+    assert d.diagnostics["forecast_source"] == "known_schedule+sensed_previous_occupancy"
+
+
+def sched_fc(scn, tick):
+    """Real known-schedule forecast for interval tick (what physics receives)."""
+    from energytwin.control.optimizer import present_profiles
+    occ = {z: len(present_profiles(scn, z, tick)) for z in scn.zone_ids}
+    return Forecast(scn.weather[tick], occ, "known_schedule")
+
+
+def test_pmv_differs_from_physics_at_arrival_but_agrees_in_steady_state():
+    cold = {"office": 18.0}
+    for tick, same in ((32, False), (40, True)):  # 32 = first occupied tick; 40 = steady occupied
+        f = sched_fc(WINTER, tick)
+        a = ctl("pmv").decide(obs(WINTER, cold, tick), f, WINTER).actions
+        b = ctl("physics").decide(obs(WINTER, cold, tick), f, WINTER).actions
+        assert (a == b) is same
+    # arrival: pmv sees nobody (tick 31 vacant) -> setback only; physics heats for the 5 arrivals
+    assert a["office"].hvac_thermal_w >= 0
+    d = ctl("pmv").decide(obs(WINTER, cold, 32), sched_fc(WINTER, 32), WINTER)
+    assert d.actions["office"].hvac_thermal_w == 0.0 and d.diagnostics["zones"]["office"]["mode"] == "setback"
+    p = ctl("physics").decide(obs(WINTER, cold, 32), sched_fc(WINTER, 32), WINTER)
+    assert p.actions["office"].hvac_thermal_w > 0
+
+
+def test_pmv_never_reads_schedule_for_current_tick():
+    # tick 48: office occupants leave for the lounge; pmv still senses the office as occupied
+    f = sched_fc(WINTER, 48)
+    d = ctl("pmv").decide(obs(WINTER, {"office": 21.5}, 48), f, WINTER)
+    assert d.diagnostics["zones"]["office"]["mode"] == "occupied"
+    assert d.diagnostics["zones"]["lounge"]["mode"] == "setback"
+    # and tick 0: nobody is sensed
+    d0 = ctl("pmv").decide(obs(WINTER, {}, 0), sched_fc(WINTER, 0), WINTER)
+    assert all(z["mode"] == "setback" for z in d0.diagnostics["zones"].values())
+
+
+@pytest.mark.parametrize("cid", ["pmv", "physics"])
+def test_setback_keeps_vacant_cold_zone_above_floor(cid):
+    d = ctl(cid).decide(obs(WINTER, {"office": 15.5}, 10), sched_fc(WINTER, 10), WINTER)
+    z = d.diagnostics["zones"]["office"]
+    assert z["mode"] == "setback" and z["feasible"]
+    assert d.predicted_temperature_c["office"] >= 16.0 and d.actions["office"].hvac_thermal_w > 0
+
+
+def test_setback_summer_caps_vacant_hot_zone():
+    d = ctl("pmv").decide(obs(SUMMER, {"office": 29.0}, 10), sched_fc(SUMMER, 10), SUMMER)
+    assert d.predicted_temperature_c["office"] <= 28.0 and d.actions["office"].hvac_thermal_w < 0
+
+
+def test_preconditioning_for_physics_not_pmv():
+    f = sched_fc(WINTER, 29)  # vacant now, arrival at tick 32 (within 4 ticks)
+    p = ctl("physics").decide(obs(WINTER, {"office": 18.0}, 29), f, WINTER)
+    m = ctl("pmv").decide(obs(WINTER, {"office": 18.0}, 29), f, WINTER)
+    assert p.actions["office"].hvac_thermal_w > 0 and "preconditioning" in p.diagnostics["zones"]["office"]["mode"]
+    assert m.actions["office"].hvac_thermal_w == 0.0 and m.diagnostics["zones"]["office"]["mode"] == "setback"
+    far = ctl("physics").decide(obs(WINTER, {"office": 18.0}, 20), sched_fc(WINTER, 20), WINTER)
+    assert far.actions["office"].hvac_thermal_w == 0.0  # outside the 4-tick horizon

@@ -23,12 +23,14 @@ def test_same_seed_identical_numeric_csvs(scenarios, tmp_path):
             assert a == b, (ctrl, f)  # byte-equal; timestamps derive from scenario start, not wall clock
 
 
-def test_different_seed_changes_occupant_positions_not_physics(scenarios, tmp_path):
-    eng = SimEngine()
-    eng.simulate(scenarios["summer"], "fixed", 1, tmp_path / "a")
-    eng.simulate(scenarios["summer"], "fixed", 2, tmp_path / "b")
-    # same scenario file => same physics trace regardless of seed (seed only moves cosmetic dots)
-    assert (tmp_path / "a" / "energy.csv").read_bytes() == (tmp_path / "b" / "energy.csv").read_bytes()
+def test_different_seed_changes_occupant_positions_not_physics(scenarios):
+    # without sensor noise (ADR-021) the seed only moves cosmetic dots; with noise it also seeds the
+    # measurement noise controllers see, so the trajectory legitimately differs per seed
+    from energytwin.sim.simulation import Simulation
+    runs = [Simulation(scenarios["summer"], s, "fixed", sensor_noise=None) for s in (1, 2)]
+    for r in runs:
+        r.run()
+    assert runs[0].states == runs[1].states and runs[0].energies == runs[1].energies
 
 
 def test_split_is_trajectory_disjoint_and_models_never_see_test(scenarios, tmp_path):
@@ -54,11 +56,19 @@ def test_split_is_trajectory_disjoint_and_models_never_see_test(scenarios, tmp_p
     cols = list(m.feature_names)
     # independent refit on TRAIN rows only must reproduce the saved model; refit on train+test must not
     from sklearn.linear_model import LinearRegression
+    from sklearn.pipeline import make_pipeline
+    from sklearn.preprocessing import FunctionTransformer, StandardScaler
+
+    from energytwin.ml.models import physics_interactions
+
+    def linear():  # same recipe as the documented linear surrogate (D3), rebuilt independently
+        return make_pipeline(FunctionTransformer(physics_interactions), StandardScaler(), LinearRegression())
+
     ytr = tr["next_temperature_c"].to_numpy(float)
-    ref = LinearRegression().fit(tr[cols].to_numpy(float), ytr)
+    ref = linear().fit(tr[cols].to_numpy(float), ytr)
     assert np.allclose(m.predict(te[cols]), ref.predict(te[cols].to_numpy(float)), atol=1e-6)
     both = ds.rows[key.isin(a["train"] | a["test"])]
-    leaky = LinearRegression().fit(both[cols].to_numpy(float), both["next_temperature_c"].to_numpy(float))
+    leaky = linear().fit(both[cols].to_numpy(float), both["next_temperature_c"].to_numpy(float))
     assert not np.allclose(m.predict(te[cols]), leaky.predict(te[cols].to_numpy(float)), atol=1e-6)
     assert m.metadata.metrics["n_train"] == len(tr)
     # evaluate reports exactly the test rows and metrics match an independent recomputation

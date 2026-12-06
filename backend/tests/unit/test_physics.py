@@ -231,3 +231,21 @@ def test_air_predictor_matches_advance():
     # advance converts w at the old temperature; predictor re-derives w at temperature_next
     assert co2 == pytest.approx(z.co2_ppm)
     assert rh == pytest.approx(z.rh_pct, abs=3.0)
+
+
+def test_wall_u_value_lab4_worked_example():
+    """Lab 4 p1 wall (outside->inside), alpha_E=24, alpha_I=8: U = 1/4.5474 = 0.2199 W/m2K."""
+    from energytwin.physics import u_value_w_m2k
+    wall = [(0.005, 0.024), (0.10, 0.04), (0.003, 0.87), (0.25, 0.15), (0.002, 0.87)]
+    assert u_value_w_m2k(wall) == pytest.approx(0.21991, abs=1e-4)
+    # no EPS (Lab 4 case b)
+    assert u_value_w_m2k([wall[0], *wall[2:]]) == pytest.approx(1 / (1 / 8 + 1 / 24 + 0.2083333 + 0.0034483
+                                                                      + 1.6666667 + 0.0022989), abs=1e-6)
+    with pytest.raises(ValueError):
+        u_value_w_m2k([(0.1, 0.0)])
+
+
+def test_ua_adjustment_is_delta_only():
+    from energytwin.physics import ua_adjustment_w_k
+    assert ua_adjustment_w_k(68.0, 1.0, 0.22) == pytest.approx(68.0 * -0.78)
+    assert ua_adjustment_w_k(68.0, 0.5, 0.5) == 0.0

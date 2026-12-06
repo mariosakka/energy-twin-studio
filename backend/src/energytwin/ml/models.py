@@ -18,7 +18,7 @@ from sklearn.ensemble import RandomForestRegressor
 from sklearn.linear_model import LinearRegression
 from sklearn.neural_network import MLPRegressor
 from sklearn.pipeline import Pipeline
-from sklearn.preprocessing import StandardScaler
+from sklearn.preprocessing import FunctionTransformer, StandardScaler
 
 from energytwin.contracts import FEATURE_COLUMNS, FEATURE_SCHEMA_VERSION, TARGET, ModelMetadata
 from energytwin.contracts.errors import IncompatibleModelError, InvalidInputError
@@ -33,9 +33,33 @@ _GRIDS = {"linear": [{}], "rf": [{"max_depth": 12}, {"max_depth": 8}],
           "mlp": [{"hidden": (32, 16)}, {"hidden": (64, 32)}]}
 
 
-def _estimator(model_type: str, seed: int, **kw):
+_IX = {c: i for i, c in enumerate(FEATURE_COLUMNS)}
+
+
+OOD_MARGIN = 0.1  # fraction of each feature's training span
+
+
+def physics_interactions(x: np.ndarray) -> np.ndarray:
+    """Append physics-informed products of FEATURE_COLUMNS (module-level so joblib can pickle it):
+    airflow*(T_out-T), UA*(T_out-T), hvac/C, solar_aperture*irradiance, neighbor_flow/C.
+    The model stays linear in its parameters (ordinary least squares)."""
+    c = lambda n: x[:, _IX[n]]  # noqa: E731
+    dt_out = c("outdoor_temperature_c") - c("temperature_c")
+    cap = c("capacitance_j_k")
+    extra = np.column_stack([c("airflow_m3_s") * dt_out, c("ua_ext_w_k") * dt_out,
+                             c("hvac_thermal_w") / cap,
+                             c("solar_aperture_m2") * c("facade_irradiance_w_m2"),
+                             c("neighbor_heat_flow_w") / cap])
+    return np.hstack([x, extra])
+
+
+def _estimator(model_type: str, seed: int, kind: str = "temperature", **kw):
     if model_type == "linear":
-        return LinearRegression()
+        if kind == "pv":
+            return LinearRegression()
+        # OLS (linear in parameters) on standardized features plus physical interaction terms
+        return Pipeline([("phys", FunctionTransformer(physics_interactions)),
+                         ("scale", StandardScaler()), ("ols", LinearRegression())])
     if model_type == "rf":
         return RandomForestRegressor(n_estimators=100, max_depth=kw.get("max_depth", 12),
                                      random_state=seed, n_jobs=1)
@@ -86,13 +110,15 @@ class LoadedModel:
         return out
 
     def out_of_domain(self, rows: pd.DataFrame) -> np.ndarray:
-        """True per row if any feature lies outside the training [min, max]. Controllers decide
-        the fallback; this never alters predictions."""
+        """True per row if any feature lies outside the training [min, max] widened by
+        OOD_MARGIN of the range on each side (sensor noise and mild extrapolation are tolerated).
+        Controllers decide the fallback; this never alters predictions."""
         self._check(rows)
         lo = np.array([self.metadata.input_ranges[c][0] for c in self.feature_names])
         hi = np.array([self.metadata.input_ranges[c][1] for c in self.feature_names])
+        pad = OOD_MARGIN * (hi - lo)
         x = rows.to_numpy(dtype=float)
-        return ((x < lo) | (x > hi)).any(axis=1)
+        return ((x < lo - pad) | (x > hi + pad)).any(axis=1)
 
 
 def fit(data: Dataset | str | Path, split: SplitManifest, model_type: str, seed: int,
@@ -111,7 +137,7 @@ def fit(data: Dataset | str | Path, split: SplitManifest, model_type: str, seed:
     xva, yva = va[feats].to_numpy(float), va[target].to_numpy(float)
     best = None
     for kw in (_GRIDS[model_type] if grid and model_type in _GRIDS else [{}]):
-        est = _estimator(model_type, seed, **kw).fit(xtr, ytr)
+        est = _estimator(model_type, seed, kind, **kw).fit(xtr, ytr)
         err = _errs(yva, est.predict(xva))
         if best is None or err["rmse"] < best[1]["rmse"]:
             best = (est, err, kw)
@@ -155,12 +181,15 @@ def load_model(path: str | Path, dt_s: int | None = None) -> LoadedModel:
 
 
 def feature_importance(model: LoadedModel) -> dict[str, float]:
-    """RF impurity importances, or |coefficients| for linear (unscaled units; compare with care)."""
+    """RF impurity importances, or |coefficients| for linear (temperature linear: standardized
+    coefficients of the first len(features) inputs; interaction terms are not listed)."""
     est = model.estimator
+    if isinstance(est, Pipeline) and hasattr(est[-1], "coef_"):
+        est = est[-1]
     if hasattr(est, "feature_importances_"):
         vals = est.feature_importances_
     elif hasattr(est, "coef_"):
-        vals = np.abs(est.coef_)
+        vals = np.abs(est.coef_)[:len(model.feature_names)]
     else:
         raise InvalidInputError("no importance available for this model type (use permutation)")
     return dict(zip(model.feature_names, map(float, vals), strict=True))
