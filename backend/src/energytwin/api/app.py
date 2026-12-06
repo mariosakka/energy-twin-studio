@@ -119,6 +119,9 @@ def create_app(engine: Engine, runs_root: Path, max_runs: int = 16,
         if scenario.steps > max_history:
             raise InvalidInputError("scenario exceeds max_history",
                                     {"steps": scenario.steps, "max_history": max_history})
+        if body.controller in ("linear", "rf", "mlp") and body.model_dir_id is None:
+            # the engine's physics fallback covers out-of-domain inputs, never a missing model
+            raise MissingArtifactError(f"controller {body.controller} needs a models directory")
         mdir = model_dir(body.model_dir_id)
         with lock:
             sim = engine.create_simulator(scenario, body.seed, body.controller, mdir)

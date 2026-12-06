@@ -131,3 +131,12 @@ def test_static_frontend_spa_fallback(tmp_path):
     assert c.get("/v1/nope").status_code == 404
     # no dist -> no static routes
     assert TestClient(create_app(FakeEngine(), tmp_path, static_dir=tmp_path / "none")).get("/").status_code == 404
+
+
+def test_learned_controller_without_model_is_refused(env):
+    _, c, _ = env
+    for ctl in ("linear", "rf", "mlp"):
+        r = mk(c, controller=ctl)
+        assert_err(r, 404)
+        assert "needs a models directory" in r.json()["message"]
+    assert mk(c, controller="rf", model_dir_id="m1").status_code == 201
