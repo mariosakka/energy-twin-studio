@@ -7,7 +7,7 @@ Canonical, tool-neutral entrypoint for coding agents. Details live in the linked
 - [docs/development.md](docs/development.md) — setup, commands, test strategy, enforcement matrix, conventions.
 - [docs/spec/](docs/spec/) — normative specification. On conflict: contracts win on field names, [docs/spec/03-physics.md](docs/spec/03-physics.md) on units and equations, [docs/spec/06-testing.md](docs/spec/06-testing.md) on acceptance.
 - [contracts/README.md](contracts/README.md) and [contracts/DECISIONS.md](contracts/DECISIONS.md) — frozen v1 contracts and ADRs.
-- [docs/roadmap.md](docs/roadmap.md) — stage status; [docs/known-issues.md](docs/known-issues.md).
+- [docs/handoff.md](docs/handoff.md) — current state and next steps; [docs/roadmap.md](docs/roadmap.md) — stage status; [docs/known-issues.md](docs/known-issues.md).
 - Slice assignments: [docs/agents/](docs/agents/).
 
 ## Workflow (must)
